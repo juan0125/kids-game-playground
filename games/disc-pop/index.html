@@ -219,6 +219,38 @@
         object-fit: contain;
       }
     }
+
+    @media (min-width: 901px) and (max-height: 1000px) {
+      body {
+        height: var(--app-height, 100dvh);
+        min-height: 0;
+        padding: 8px;
+        overflow: hidden;
+      }
+      .game {
+        width: min(620px, calc(100vw - 16px), calc((var(--app-height, 100dvh) - 154px) * 0.75 + 12px));
+        height: calc(var(--app-height, 100dvh) - 16px);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .game-nav,
+      header {
+        flex: 0 0 auto;
+      }
+      .stage {
+        display: grid;
+        flex: 1 1 auto;
+        min-height: 0;
+        place-items: center;
+      }
+      canvas {
+        width: min(100%, calc((var(--app-height, 100dvh) - 154px) * 0.75));
+        height: auto;
+        max-height: 100%;
+        object-fit: contain;
+      }
+    }
   </style>
 </head>
 <body>

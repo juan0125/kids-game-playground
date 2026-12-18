@@ -15,7 +15,7 @@
     * { box-sizing: border-box; }
 
     body {
-      min-width: 320px;
+      min-width: 0;
       min-height: 100vh;
       min-height: 100dvh;
       margin: 0;
@@ -145,6 +145,15 @@
       .picture { width: 68px; height: 68px; font-size: 44px; }
       h2 { margin-top: 12px; font-size: 22px; }
       .description { margin-bottom: 12px; font-size: 15px; }
+    }
+    @media (max-width: 360px) {
+      body { padding: 6px 4px 18px; }
+      h1 { font-size: 28px; }
+      .games { gap: 8px; }
+      .game-card { min-height: 190px; padding: 12px; }
+      .picture { width: 58px; height: 58px; font-size: 38px; }
+      h2 { font-size: 20px; }
+      .description { font-size: 14px; }
     }
   </style>
 </head>

@@ -14,7 +14,7 @@
     }
     * { box-sizing: border-box; }
     body {
-      min-width: 320px;
+      min-width: 0;
       min-height: 100vh;
       min-height: 100dvh;
       margin: 0;
@@ -352,6 +352,36 @@
       }
       .animal-list h2 { font-size: 13px; margin-bottom: 4px; }
       .animal-icons { min-height: 30px; font-size: 18px; line-height: 1.35; }
+    }
+
+    @media (max-width: 360px) {
+      .game-nav { padding: 4px 6px 0; }
+      header { padding: 4px 6px 6px; }
+      h1 { font-size: 18px; }
+      .stats { font-size: 12px; }
+      .pill { padding: 5px 6px; }
+      .content { padding: 0 5px 6px; }
+      .mode-panel { padding: 8px; }
+      .mode-panel p { font-size: 15px; }
+      .mode-button { min-height: 46px; padding: 8px 12px; font-size: 16px; }
+      .instruction { font-size: 13px; }
+      .board {
+        width: min(100%, calc(100dvh - 240px));
+        gap: 4px;
+        padding: 5px;
+      }
+      .game.two-player .top-player,
+      .game.two-player .bottom-player {
+        min-height: 44px;
+        margin-top: 4px;
+        margin-bottom: 4px;
+      }
+      .game.two-player .board {
+        width: min(100%, calc(100dvh - 180px));
+      }
+      .card-front { font-size: clamp(28px, 11vw, 44px); }
+      .card-back { font-size: clamp(20px, 8vw, 32px); }
+      .animal-lists { margin-top: 5px; }
     }
   </style>
 </head>

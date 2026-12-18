@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a9e8ff">
   <title>동물 짝 맞추기</title>
+  <script>
+    const updateAppHeight = () => {
+      document.documentElement.style.setProperty("--app-height", `${window.visualViewport?.height || window.innerHeight}px`);
+    };
+    updateAppHeight();
+    window.addEventListener("resize", updateAppHeight);
+    window.visualViewport?.addEventListener("resize", updateAppHeight);
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -410,6 +418,18 @@
       .board { width: min(100%, 420px, calc(100dvh - 300px)); }
       .game.two-player .board { width: min(100%, 420px, calc(100dvh - 220px)); }
       .animal-lists { width: min(100%, 420px); }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        height: var(--app-height, 100dvh);
+        min-height: 0;
+        overflow: hidden;
+      }
+      .game {
+        height: calc(var(--app-height, 100dvh) - 8px);
+        max-height: none;
+      }
     }
   </style>
 </head>

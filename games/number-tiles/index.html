@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a9e8ff">
   <title>숫자 타일 깨기</title>
+  <script>
+    const updateAppHeight = () => {
+      document.documentElement.style.setProperty("--app-height", `${window.visualViewport?.height || window.innerHeight}px`);
+    };
+    updateAppHeight();
+    window.addEventListener("resize", updateAppHeight);
+    window.visualViewport?.addEventListener("resize", updateAppHeight);
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -545,6 +553,18 @@
       header { margin-top: 0; padding-left: 4px; }
       .board { width: min(100%, 420px); max-height: 420px; }
       .history { width: min(100%, 420px); }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        height: var(--app-height, 100dvh);
+        min-height: 0;
+        overflow: hidden;
+      }
+      .game {
+        height: calc(var(--app-height, 100dvh) - 8px);
+        max-height: none;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {

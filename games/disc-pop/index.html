@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#72d8ff">
   <title>날아라 원반 깨기</title>
+  <script>
+    const updateAppHeight = () => {
+      document.documentElement.style.setProperty("--app-height", `${window.visualViewport?.height || window.innerHeight}px`);
+    };
+    updateAppHeight();
+    window.addEventListener("resize", updateAppHeight);
+    window.visualViewport?.addEventListener("resize", updateAppHeight);
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -182,6 +190,34 @@
       header { min-height: 64px; margin-top: 0; padding: 8px 12px; }
       canvas { max-height: calc(100dvh - 140px); object-fit: contain; }
       .card { padding: 18px; }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        height: var(--app-height, 100dvh);
+        min-height: 0;
+        overflow: hidden;
+      }
+      .game {
+        height: calc(var(--app-height, 100dvh) - 16px);
+        display: flex;
+        flex-direction: column;
+      }
+      .game-nav,
+      header,
+      button {
+        flex: 0 0 auto;
+      }
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: contain;
+      }
     }
   </style>
 </head>

@@ -81,15 +81,27 @@
       padding: 10px 18px;
       position: relative;
     }
-    .stats { display: flex; margin-left: auto; gap: 7px; font-size: 16px; font-weight: 900; }
+    .stats {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      font-size: 16px;
+      font-weight: 900;
+    }
     .pill { padding: 8px 11px; border-radius: 999px; background: #fff; white-space: nowrap; }
     .content { padding: 0 18px 18px; text-align: center; }
     .instruction {
-      min-height: 28px;
-      margin: 0 0 12px;
+      flex: 1 1 120px;
+      min-width: 120px;
+      margin: 0;
       color: #725749;
-      font-size: clamp(16px, 3.5vw, 20px);
-      font-weight: 900;
+      font-size: clamp(12px, 2.4vw, 16px);
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: left;
+      white-space: normal;
     }
     .board {
       display: grid;
@@ -382,7 +394,7 @@
       .stats { gap: 4px; font-size: 13px; }
       .pill { padding: 6px 8px; }
       .content { padding: 0 8px 8px; }
-      .instruction { min-height: 22px; margin-bottom: 7px; font-size: 15px; }
+      .instruction { font-size: clamp(12px, 2.4vw, 15px); }
       .board {
         width: min(100%, 440px, calc(100dvh - 300px));
         gap: 6px;
@@ -476,6 +488,73 @@
         max-height: none;
       }
     }
+
+    .mode-panel:not([hidden]) ~ .board,
+    .mode-panel:not([hidden]) ~ .game-tools,
+    .mode-panel:not([hidden]) ~ .animal-lists,
+    .mode-panel:not([hidden]) ~ .result {
+      display: none;
+    }
+
+    @media (min-width: 521px) and (max-height: 1100px) {
+      body {
+        height: var(--app-height, 100dvh);
+        min-height: 0;
+        padding: 8px;
+        overflow: hidden;
+      }
+      .game {
+        height: calc(var(--app-height, 100dvh) - 16px);
+        max-height: none;
+        overflow-y: auto;
+      }
+      .board {
+        width: min(100%, 500px, calc(var(--app-height, 100dvh) - 359px));
+      }
+      .game.two-player .board {
+        width: min(100%, 460px, calc(var(--app-height, 100dvh) - 298px));
+      }
+    }
+
+    @media (min-width: 521px) and (max-height: 800px) {
+      .animal-list {
+        min-height: 0;
+        padding: 6px;
+      }
+      .animal-list h2 {
+        margin-bottom: 4px;
+        font-size: 13px;
+      }
+      .animal-icons {
+        min-height: 0;
+        font-size: clamp(16px, 3vw, 20px);
+        line-height: 1.2;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .mode-panel {
+        margin-bottom: 8px;
+        padding: 10px;
+      }
+      .mode-panel p {
+        margin-bottom: 6px;
+        font-size: 16px;
+      }
+      .category-buttons {
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .category-button {
+        min-height: 40px;
+        font-size: 14px;
+      }
+      .mode-button {
+        min-height: 46px;
+        padding: 8px 14px;
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -490,8 +569,8 @@
     </div>
     <header>
       <div class="stats" aria-live="polite">
-        <span class="pill" id="pairs">짝 0/8</span>
-        <span class="pill" id="moves">뒤집기 0</span>
+        <span class="pill instruction" id="instruction" aria-live="polite" hidden>카테고리와 인원수를 골라요!</span>
+        <span class="pill" id="moves" hidden>뒤집기 0</span>
         <span class="pill" id="turn" hidden></span>
       </div>
     </header>
@@ -518,7 +597,6 @@
           <button class="mode-button" id="two-player" type="button">👫 2인용</button>
         </div>
       </div>
-      <p class="instruction" id="instruction">카테고리와 인원수를 골라요!</p>
       <div class="board" id="board" aria-label="그림 카드 16개"></div>
       <div class="game-tools" id="game-tools" hidden>
         <button id="reveal-all" type="button">👀 전체 뒤집어 보기</button>
@@ -573,7 +651,6 @@
       let items = categories[selectedCategory].items;
       const board = document.querySelector("#board");
       const instruction = document.querySelector("#instruction");
-      const pairsLabel = document.querySelector("#pairs");
       const movesLabel = document.querySelector("#moves");
       const turnLabel = document.querySelector("#turn");
       const result = document.querySelector("#result");
@@ -701,6 +778,8 @@
         playerCount = count;
         modePanel.hidden = true;
         gameTools.hidden = false;
+        instruction.hidden = false;
+        movesLabel.hidden = false;
         openCards = [];
         matchedPairs = 0;
         moveCount = 0;
@@ -709,7 +788,6 @@
         playerScores = [0, 0];
         playerMatchedItems = [new Set(), new Set()];
         matchedItems = new Set();
-        pairsLabel.textContent = "짝 0/8";
         movesLabel.textContent = "뒤집기 0";
         result.hidden = true;
         updateTurnLabel();
@@ -737,7 +815,6 @@
         const [first, second] = openCards;
         if (first.dataset.item === second.dataset.item) {
           matchedPairs += 1;
-          pairsLabel.textContent = "짝 " + matchedPairs + "/8";
           matchedItems.add(first.dataset.item);
           updateItemLists();
           if (playerCount === 2) {
@@ -821,8 +898,9 @@
         window.clearInterval(revealTimer);
         modePanel.hidden = false;
         gameTools.hidden = true;
+        instruction.hidden = true;
+        movesLabel.hidden = true;
         board.replaceChildren();
-        pairsLabel.textContent = "짝 0/8";
         movesLabel.textContent = "뒤집기 0";
         turnLabel.hidden = true;
         game.classList.remove("two-player");

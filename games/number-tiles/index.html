@@ -52,6 +52,25 @@
       font-weight: 800;
       text-decoration: none;
     }
+    .game-topbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .game-nav { margin: 0; flex: 0 0 auto; }
+    .game-title {
+      position: absolute;
+      left: 50%;
+      margin: 0;
+      color: #764934;
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 900;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
 
     .home-link:focus-visible, button:focus-visible, input:focus-visible {
       outline: 4px solid #5542b8;
@@ -61,7 +80,7 @@
     header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 12px;
       padding: 12px 4px 16px;
     }
@@ -496,6 +515,9 @@
         padding: 8px;
       }
       header { align-items: center; flex-direction: column; padding: 6px 2px 8px; }
+      .game-topbar { align-items: center; }
+      .game-title { font-size: 18px; }
+      .home-link { min-height: 34px; padding: 6px 8px; font-size: 13px; }
       h1 { font-size: 21px; }
       .stats { justify-content: center; }
       .pill { padding: 6px 8px; font-size: 13px; }
@@ -508,6 +530,8 @@
     }
     @media (max-width: 360px) {
       .game-nav { padding: 4px 6px 0; }
+      .game-title { font-size: 16px; }
+      .home-link { min-height: 32px; padding: 5px 7px; font-size: 12px; }
       header { padding: 4px 2px 6px; }
       h1 { font-size: 18px; }
       .stats { flex-wrap: wrap; }
@@ -562,9 +586,13 @@
 </head>
 <body>
   <main class="game">
-    <a class="home-link" href="../../index.html">← 게임 고르기</a>
+    <div class="game-topbar">
+      <nav class="game-nav" aria-label="게임 탐색">
+        <a class="home-link" href="../../index.html">← 게임 고르기</a>
+      </nav>
+      <div class="game-title">🔢 숫자 타일 깨기</div>
+    </div>
     <header>
-      <h1>🔢 숫자 타일 깨기</h1>
       <div class="stats" aria-live="polite">
         <span class="pill" id="next-label">다음: -</span>
         <span class="pill" id="progress-label">깬 타일: 0</span>

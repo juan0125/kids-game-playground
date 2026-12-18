@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#72d8ff">
+  <title>날아라 원반 깨기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Noto Sans KR", system-ui, sans-serif;
+      color: #493c36;
+      background: #72d8ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 12% 12%, #fff8a9 0 46px, transparent 47px),
+        linear-gradient(#72d8ff 0 58%, #a8e49a 58% 100%);
+    }
+    button, a { font: inherit; }
+    .game {
+      width: min(100%, 620px);
+      overflow: hidden;
+      border: 6px solid #fff;
+      border-radius: 28px;
+      background: #fff8df;
+      box-shadow: 0 12px 0 #58b5d2, 0 20px 36px #3e91a777;
+    }
+    .game-nav { padding: 12px 18px 0; }
+    .home-link {
+      display: inline-flex;
+      min-height: 36px;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #537f63;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .home-link:focus-visible, button:focus-visible {
+      outline: 4px solid #573bce;
+      outline-offset: 3px;
+    }
+    header {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+    }
+    h1 {
+      margin: 0;
+      color: #764934;
+      font-size: clamp(20px, 4vw, 30px);
+    }
+    .stats {
+      display: flex;
+      gap: 7px;
+      font-size: clamp(14px, 3vw, 18px);
+      font-weight: 900;
+    }
+    .pill {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: #fff;
+      white-space: nowrap;
+    }
+    .stage { position: relative; background: #83ddff; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      touch-action: manipulation;
+      cursor: crosshair;
+    }
+    .message {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #fff7d3aa;
+      text-align: center;
+    }
+    .message[hidden] { display: none; }
+    .card {
+      width: min(100%, 440px);
+      padding: 22px;
+      border: 5px solid #fff;
+      border-radius: 25px;
+      background: #fffaf0;
+      box-shadow: 0 8px 0 #dfb45f;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      color: #e27a45;
+      font-size: clamp(24px, 5vw, 38px);
+    }
+    .card p {
+      margin: 8px 0 18px;
+      font-size: clamp(15px, 3vw, 19px);
+      line-height: 1.5;
+    }
+    button {
+      min-height: 58px;
+      border: 0;
+      border-radius: 18px;
+      padding: 12px 24px;
+      background: #ff9a42;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #d76b2d;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:hover { background: #ffad58; }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 #d76b2d; }
+    @media (max-width: 520px) {
+      body { padding: 8px; }
+      .game { border-width: 4px; border-radius: 20px; }
+      header { min-height: 64px; flex-wrap: wrap; justify-content: center; padding: 8px 12px; }
+      .stats { gap: 5px; }
+      .pill { padding: 7px 9px; }
+      .game-nav { padding: 9px 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="날아라 원반 깨기 게임">
+    <nav class="game-nav" aria-label="게임 탐색">
+      <a class="home-link" href="../../index.html">← 게임 고르기</a>
+    </nav>
+    <header>
+      <h1>🥏 날아라 원반 깨기</h1>
+      <div class="stats" aria-live="polite">
+        <span class="pill" id="score">점수 0</span>
+        <span class="pill" id="lives" aria-label="목숨 3개">❤️ ❤️ ❤️</span>
+      </div>
+    </header>
+    <section class="stage">
+      <canvas id="game" width="600" height="800" aria-label="양쪽에서 날아오는 원반을 터치하는 게임 화면"></canvas>
+      <div class="message" id="message">
+        <div class="card">
+          <h2 id="message-title">원반을 터치해요!</h2>
+          <p id="message-text">원반은 터치해서 점수를 받아요.<br>폭탄은 터치하지 말고 피하세요!</p>
+          <button id="start" type="button">시작! 🥏</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const canvas = document.querySelector("#game");
+    const ctx = canvas.getContext("2d");
+    const scoreElement = document.querySelector("#score");
+    const livesElement = document.querySelector("#lives");
+    const message = document.querySelector("#message");
+    const messageTitle = document.querySelector("#message-title");
+    const messageText = document.querySelector("#message-text");
+    const startButton = document.querySelector("#start");
+
+    let running = false;
+    let score = 0;
+    let lives = 3;
+    let combo = 0;
+    let bestCombo = 0;
+    let lastTime = 0;
+    let spawnTimer = 0;
+    let discs = [];
+    let pieces = [];
+    let sparkles = [];
+    let damageBursts = [];
+    let scoreBursts = [];
+    let elapsedTime = 0;
+
+    function random(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function updateLives() {
+      let hearts = "";
+      const lostLives = 3 - lives;
+      for (let i = 0; i < 3; i++) {
+        hearts += i < lostLives ? "🤍" : "❤️";
+      }
+      livesElement.textContent = hearts;
+      livesElement.setAttribute("aria-label", `목숨 ${lives}개`);
+    }
+
+    function resetGame() {
+      running = true;
+      score = 0;
+      lives = 3;
+      combo = 0;
+      bestCombo = 0;
+      elapsedTime = 0;
+      spawnTimer = 0.25;
+      discs = [];
+      pieces = [];
+      sparkles = [];
+      damageBursts = [];
+      scoreBursts = [];
+      lastTime = performance.now();
+      scoreElement.textContent = "점수 0";
+      updateLives();
+      message.hidden = true;
+      requestAnimationFrame(frame);
+    }
+
+    function spawnDisc() {
+      const fromLeft = Math.random() < 0.5;
+      const level = random(230, 500);
+      const size = random(38, 54);
+      const speed = random(330, 430) + Math.min(score * 2.2, 150);
+      const colors = [
+        ["#ff6b68", "#ffe66b"],
+        ["#668cff", "#62e6c8"],
+        ["#a968e8", "#ff9ecb"],
+        ["#ff9d45", "#fff06a"]
+      ];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const isBomb = Math.random() < 0.18;
+      discs.push({
+        x: fromLeft ? -size : 600 + size,
+        y: level,
+        vx: (fromLeft ? 1 : -1) * speed,
+        vy: random(-210, -130),
+        gravity: 170,
+        size,
+        angle: random(0, Math.PI * 2),
+        spin: (fromLeft ? 1 : -1) * random(4, 8),
+        color,
+        isBomb,
+        fromLeft,
+        alive: true
+      });
+    }
+
+    function drawBackground() {
+      const cycleLength = 24;
+      const cycle = (elapsedTime % cycleLength) / cycleLength;
+      let nightMix = 0;
+      if (cycle < 0.25) {
+        const t = cycle / 0.25;
+        nightMix = t * t * (3 - 2 * t);
+      } else if (cycle < 0.5) {
+        nightMix = 1;
+      } else if (cycle < 0.75) {
+        const t = (cycle - 0.5) / 0.25;
+        nightMix = 1 - t * t * (3 - 2 * t);
+      }
+
+      function mixColor(day, night, amount) {
+        const hex = value => parseInt(value, 16);
+        const dr = hex(day.slice(1, 3));
+        const dg = hex(day.slice(3, 5));
+        const db = hex(day.slice(5, 7));
+        const nr = hex(night.slice(1, 3));
+        const ng = hex(night.slice(3, 5));
+        const nb = hex(night.slice(5, 7));
+        return `rgb(${Math.round(dr + (nr - dr) * amount)}, ${Math.round(dg + (ng - dg) * amount)}, ${Math.round(db + (nb - db) * amount)})`;
+      }
+
+      const sky = ctx.createLinearGradient(0, 0, 0, 800);
+      sky.addColorStop(0, mixColor("#70cff8", "#25285f", nightMix));
+      sky.addColorStop(0.68, mixColor("#b4ebfa", "#4b4f86", nightMix));
+      sky.addColorStop(1, mixColor("#d9f4df", "#35385c", nightMix));
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 600, 800);
+
+      if (nightMix > 0.35) {
+        ctx.fillStyle = `rgba(255, 255, 220, ${(nightMix - 0.35) / 0.65})`;
+        const stars = [[70, 80], [150, 55], [250, 115], [350, 70], [520, 90], [455, 210], [120, 210], [300, 240]];
+        stars.forEach(([x, y], index) => {
+          ctx.beginPath();
+          ctx.arc(x, y + Math.sin(elapsedTime * 2 + index) * 3, index % 3 === 0 ? 3 : 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      ctx.save();
+      ctx.globalAlpha = 1 - nightMix;
+      ctx.fillStyle = "#fff7bf";
+      ctx.beginPath();
+      ctx.arc(82 + cycle * 436, 95 + Math.abs(cycle - 0.5) * 115, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (nightMix > 0.2) {
+        ctx.save();
+        ctx.globalAlpha = nightMix;
+        ctx.fillStyle = "#f4f1c8";
+        ctx.beginPath();
+        ctx.arc(500 - cycle * 380, 95 + Math.abs(cycle - 0.5) * 115, 38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = mixColor("#25285f", "#25285f", 1);
+        ctx.beginPath();
+        ctx.arc(515 - cycle * 380, 82 + Math.abs(cycle - 0.5) * 115, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = mixColor("#ffffffcc", "#afb8d5bb", nightMix);
+      ctx.beginPath();
+      ctx.arc(430, 150, 35, 0, Math.PI * 2);
+      ctx.arc(463, 150, 48, 0, Math.PI * 2);
+      ctx.arc(500, 150, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = mixColor("#82c866", "#3e6d55", nightMix);
+      ctx.beginPath();
+      ctx.moveTo(0, 610);
+      ctx.quadraticCurveTo(130, 540, 260, 610);
+      ctx.quadraticCurveTo(430, 675, 600, 585);
+      ctx.lineTo(600, 800);
+      ctx.lineTo(0, 800);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = mixColor("#69b953", "#315744", nightMix);
+      ctx.beginPath();
+      ctx.moveTo(0, 670);
+      ctx.quadraticCurveTo(150, 610, 300, 680);
+      ctx.quadraticCurveTo(470, 730, 600, 650);
+      ctx.lineTo(600, 800);
+      ctx.lineTo(0, 800);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#e9c868";
+      ctx.fillRect(0, 738, 600, 62);
+
+      ctx.fillStyle = "#cfae4f";
+      for (let x = 18; x < 600; x += 58) {
+        ctx.beginPath();
+        ctx.moveTo(x, 738);
+        ctx.lineTo(x + 28, 800);
+        ctx.lineTo(x + 38, 800);
+        ctx.lineTo(x + 10, 738);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawDisc(disc) {
+      ctx.save();
+      ctx.translate(disc.x, disc.y);
+      ctx.rotate(disc.angle);
+
+      if (disc.isBomb) {
+        ctx.shadowColor = "#00000055";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = "#34323a";
+        ctx.beginPath();
+        ctx.arc(0, 0, disc.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#1d1b20";
+        ctx.stroke();
+
+        ctx.strokeStyle = "#7e4b25";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(disc.size * 0.45, -disc.size * 0.7);
+        ctx.quadraticCurveTo(disc.size * 0.75, -disc.size * 1.15, disc.size * 0.95, -disc.size * 0.95);
+        ctx.stroke();
+        ctx.fillStyle = "#ffb12b";
+        ctx.beginPath();
+        ctx.arc(disc.size * 0.98, -disc.size * 0.98, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 38px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("!", 0, 0);
+        ctx.restore();
+        return;
+      }
+
+      ctx.scale(1, 0.42);
+      ctx.shadowColor = "#00000033";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 12;
+      const gradient = ctx.createLinearGradient(-disc.size, 0, disc.size, 0);
+      gradient.addColorStop(0, disc.color[0]);
+      gradient.addColorStop(0.5, disc.color[1]);
+      gradient.addColorStop(1, disc.color[0]);
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(0, 0, disc.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = "#ffffffdd";
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff88";
+      ctx.beginPath();
+      ctx.arc(-disc.size * 0.22, -disc.size * 0.18, disc.size * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function createPop(disc) {
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2 + random(-0.2, 0.2);
+        const speed = random(100, 260);
+        pieces.push({
+          x: disc.x,
+          y: disc.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 60,
+          gravity: 330,
+          angle: random(0, Math.PI),
+          spin: random(-8, 8),
+          size: random(10, 18),
+          color: i % 2 ? disc.color[0] : disc.color[1],
+          life: 1
+        });
+      }
+      for (let i = 0; i < 8; i++) {
+        sparkles.push({
+          x: disc.x + random(-25, 25),
+          y: disc.y + random(-25, 25),
+          vx: random(-70, 70),
+          vy: random(-130, -30),
+          life: random(0.45, 0.8),
+          maxLife: 0.8,
+          size: random(5, 10)
+        });
+      }
+    }
+
+    function createBombHit(disc) {
+      damageBursts.push({
+        x: disc.x,
+        y: disc.y,
+        life: 0.75,
+        maxLife: 0.75,
+        size: disc.size
+      });
+      for (let i = 0; i < 10; i++) {
+        const angle = random(0, Math.PI * 2);
+        const speed = random(35, 95);
+        sparkles.push({
+          x: disc.x,
+          y: disc.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 45,
+          life: random(0.65, 1),
+          maxLife: 1,
+          size: random(7, 14),
+          smoke: true
+        });
+      }
+    }
+
+    function updateEffects(dt) {
+      pieces.forEach(piece => {
+        piece.vy += piece.gravity * dt;
+        piece.x += piece.vx * dt;
+        piece.y += piece.vy * dt;
+        piece.angle += piece.spin * dt;
+        piece.life -= dt;
+      });
+      sparkles.forEach(sparkle => {
+        sparkle.vy += 180 * dt;
+        sparkle.x += sparkle.vx * dt;
+        sparkle.y += sparkle.vy * dt;
+        sparkle.life -= dt;
+      });
+      damageBursts.forEach(burst => {
+        burst.life -= dt;
+        burst.size += 180 * dt;
+      });
+      scoreBursts.forEach(burst => {
+        burst.y -= 70 * dt;
+        burst.life -= dt;
+      });
+      pieces = pieces.filter(piece => piece.life > 0);
+      sparkles = sparkles.filter(sparkle => sparkle.life > 0);
+      damageBursts = damageBursts.filter(burst => burst.life > 0);
+      scoreBursts = scoreBursts.filter(burst => burst.life > 0);
+    }
+
+    function drawEffects() {
+      pieces.forEach(piece => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, piece.life * 2);
+        ctx.translate(piece.x, piece.y);
+        ctx.rotate(piece.angle);
+        ctx.fillStyle = piece.color;
+        ctx.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+        ctx.restore();
+      });
+      sparkles.forEach(sparkle => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sparkle.life / sparkle.maxLife);
+        ctx.translate(sparkle.x, sparkle.y);
+        ctx.fillStyle = sparkle.smoke ? "#777581" : "#fff7a8";
+        ctx.beginPath();
+        ctx.moveTo(0, -sparkle.size);
+        ctx.lineTo(sparkle.size * 0.35, -sparkle.size * 0.35);
+        ctx.lineTo(sparkle.size, 0);
+        ctx.lineTo(sparkle.size * 0.35, sparkle.size * 0.35);
+        ctx.lineTo(0, sparkle.size);
+        ctx.lineTo(-sparkle.size * 0.35, sparkle.size * 0.35);
+        ctx.lineTo(-sparkle.size, 0);
+        ctx.lineTo(-sparkle.size * 0.35, -sparkle.size * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+      damageBursts.forEach(burst => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, burst.life / burst.maxLife);
+        ctx.translate(burst.x, burst.y);
+        ctx.strokeStyle = "#ef4f56";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, burst.size, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#b72532";
+        ctx.font = "900 30px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("앗!", 0, -burst.size - 18);
+        ctx.restore();
+      });
+      scoreBursts.forEach(burst => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, burst.life / burst.maxLife);
+        ctx.translate(burst.x, burst.y);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 7;
+        ctx.font = "900 34px Trebuchet MS";
+        ctx.strokeStyle = "#ffffff";
+        ctx.strokeText(`+${burst.points}`, 0, 0);
+        ctx.fillStyle = burst.points === 2 ? "#ef7045" : "#6f83df";
+        ctx.fillText(`+${burst.points}`, 0, 0);
+        ctx.restore();
+      });
+    }
+
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min((now - lastTime) / 1000, 0.035);
+      lastTime = now;
+      elapsedTime += dt;
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnDisc();
+        const difficulty = 0.75 - Math.min(score * 0.008, 0.35);
+        spawnTimer = random(Math.max(0.38, difficulty), Math.max(0.65, difficulty + 0.45));
+      }
+
+      discs.forEach(disc => {
+        disc.vy += disc.gravity * dt;
+        disc.x += disc.vx * dt;
+        disc.y += disc.vy * dt;
+        disc.angle += disc.spin * dt;
+      });
+
+      for (const disc of discs) {
+        if (disc.alive && (disc.x < -disc.size - 20 || disc.x > 620 + disc.size || disc.y > 820)) {
+          disc.alive = false;
+          if (!disc.isBomb) {
+            combo = 0;
+          }
+        }
+      }
+      discs = discs.filter(disc => disc.alive);
+      updateEffects(dt);
+
+      drawBackground();
+      discs.forEach(drawDisc);
+      drawEffects();
+
+      if (combo >= 2) {
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.font = "900 28px Trebuchet MS";
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#ffffff";
+        ctx.strokeText(`${combo} 콤보!`, 300, 150);
+        ctx.fillStyle = "#ef7045";
+        ctx.fillText(`${combo} 콤보!`, 300, 150);
+        ctx.restore();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function finishGame() {
+      running = false;
+      const oldBest = Number(localStorage.getItem("discPopBest") || 0);
+      if (score > oldBest) localStorage.setItem("discPopBest", String(score));
+      const best = Math.max(score, oldBest);
+      if (lives <= 0) {
+        messageTitle.textContent = "게임 종료! 💥";
+        messageText.innerHTML = `폭탄에 3번 터치했어요.<br>점수: ${score}점 · 최고 기록: ${best}점`;
+      } else {
+        messageTitle.textContent = score >= 20 ? "짱이다! 🌟" : "잘했어요! 🎉";
+        messageText.innerHTML = `점수: ${score}점<br>최고 콤보: ${bestCombo}회 · 최고 기록: ${best}점`;
+      }
+      startButton.textContent = "한 번 더! 🔄";
+      message.hidden = false;
+      drawBackground();
+      discs.forEach(drawDisc);
+    }
+
+    canvas.addEventListener("pointerdown", event => {
+      if (!running) return;
+      event.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * (600 / rect.width);
+      const y = (event.clientY - rect.top) * (800 / rect.height);
+
+      let hit = null;
+      for (let i = discs.length - 1; i >= 0; i--) {
+        const disc = discs[i];
+        const dx = x - disc.x;
+        const dy = y - disc.y;
+        if (dx * dx + dy * dy <= (disc.size * 1.05) ** 2) {
+          hit = disc;
+          discs.splice(i, 1);
+          break;
+        }
+      }
+      if (!hit) return;
+
+      if (hit.isBomb) {
+        lives--;
+        updateLives();
+        combo = 0;
+        createBombHit(hit);
+        if (lives <= 0) {
+          finishGame();
+        }
+        return;
+      }
+
+      combo++;
+      bestCombo = Math.max(bestCombo, combo);
+      const points = combo >= 3 ? 2 : 1;
+      score += points;
+      scoreElement.textContent = `점수 ${score}`;
+      scoreBursts.push({
+        x: hit.x,
+        y: hit.y - hit.size,
+        points,
+        life: 0.85,
+        maxLife: 0.85
+      });
+      createPop(hit);
+    });
+
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+    startButton.addEventListener("click", resetGame);
+
+    drawBackground();
+  </script>
+</body>
+</html>

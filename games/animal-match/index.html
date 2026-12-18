@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a9e8ff">
+  <title>동물 짝 맞추기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Noto Sans KR", system-ui, sans-serif;
+      color: #493c36;
+      background: #a9e8ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 12% 12%, #fff5b9 0 42px, transparent 43px),
+        linear-gradient(#a9e8ff 0 58%, #c4efa5 58% 100%);
+    }
+    button, a { font: inherit; }
+    .game {
+      width: min(100%, 620px);
+      border: 6px solid #fff;
+      border-radius: 30px;
+      background: #fffaf0;
+      box-shadow: 0 12px 0 #83c8d6, 0 20px 36px #4c9db577;
+    }
+    .game-nav { padding: 12px 18px 0; }
+    .home-link {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #537f63;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px 14px;
+    }
+    h1 {
+      margin: 0;
+      color: #764934;
+      font-size: clamp(20px, 4vw, 30px);
+    }
+    .stats { display: flex; gap: 7px; font-size: 16px; font-weight: 900; }
+    .pill { padding: 8px 11px; border-radius: 999px; background: #fff; white-space: nowrap; }
+    .content { padding: 0 18px 18px; text-align: center; }
+    .instruction {
+      min-height: 28px;
+      margin: 0 0 12px;
+      color: #725749;
+      font-size: clamp(16px, 3.5vw, 20px);
+      font-weight: 900;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(7px, 2vw, 12px);
+      width: min(100%, 500px);
+      margin: 0 auto;
+      padding: 12px;
+      border: 4px solid #fff;
+      border-radius: 24px;
+      background: #d9f3dd;
+      box-shadow: inset 0 3px 8px #4a9b5b22;
+    }
+    .card {
+      position: relative;
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: clamp(12px, 3vw, 18px);
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      perspective: 600px;
+      touch-action: manipulation;
+    }
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      transform-style: preserve-3d;
+      transition: transform 240ms ease;
+    }
+    .card.flipped .card-inner { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border: 4px solid #fff;
+      border-radius: inherit;
+      backface-visibility: hidden;
+    }
+    .card-back {
+      background: #74b9ed;
+      box-shadow: 0 6px 0 #4a91bd;
+      color: #fff;
+      font-size: clamp(25px, 7vw, 42px);
+    }
+    .card-back::after { content: "★"; }
+    .card-front {
+      transform: rotateY(180deg);
+      background: #fff4c9;
+      box-shadow: 0 6px 0 #dfb45f;
+      font-size: clamp(38px, 10vw, 65px);
+    }
+    .card.matched { animation: matched 420ms ease forwards; pointer-events: none; }
+    .card.matched .card-front { background: #c9f3af; }
+    @keyframes matched {
+      45% { transform: scale(1.12) rotate(3deg); }
+      100% { transform: scale(0); opacity: 0; }
+    }
+    .card.wrong .card-inner { animation: wiggle 320ms ease; }
+    @keyframes wiggle {
+      25% { transform: rotateY(180deg) translateX(-5px); }
+      75% { transform: rotateY(180deg) translateX(5px); }
+    }
+    .result {
+      margin: 14px auto 0;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff2ca;
+      color: #d66e3c;
+      font-size: clamp(18px, 4vw, 24px);
+      font-weight: 900;
+    }
+    .result[hidden] { display: none; }
+    #restart, .mode-button, #reveal-all {
+      min-height: 52px;
+      border: 0;
+      border-radius: 16px;
+      padding: 10px 20px;
+      background: #ff9845;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #d76b2d;
+      cursor: pointer;
+    }
+    #restart { margin-top: 12px; }
+    .mode-panel {
+      margin: 0 0 14px;
+      padding: 14px;
+      border-radius: 20px;
+      background: #fff2ca;
+    }
+    .mode-panel[hidden], .game-tools[hidden] { display: none; }
+    .mode-panel p {
+      margin: 0 0 10px;
+      color: #725749;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .mode-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .mode-button { background: #74b9ed; box-shadow: 0 5px 0 #4a91bd; }
+    .mode-button:last-child { background: #9a83dc; box-shadow: 0 5px 0 #7160aa; }
+    .game-tools {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 12px;
+    }
+    #reveal-all {
+      min-height: 46px;
+      background: #69bce8;
+      box-shadow: 0 4px 0 #408dbb;
+      font-size: 16px;
+    }
+    #reveal-all:disabled { opacity: 0.55; cursor: default; }
+    .animal-lists {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: min(100%, 500px);
+      margin: 12px auto 0;
+    }
+    .animal-list {
+      min-height: 82px;
+      padding: 9px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: inset 0 2px 7px #67533d16;
+    }
+    .animal-list h2 {
+      margin: 0 0 7px;
+      color: #725749;
+      font-size: 15px;
+    }
+    .animal-icons {
+      min-height: 38px;
+      color: #493c36;
+      font-size: clamp(20px, 5vw, 28px);
+      line-height: 1.55;
+      word-spacing: 4px;
+    }
+    .empty-list { color: #9a9187; font-size: 14px; }
+    .player-panel {
+      display: none;
+      min-height: 58px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 18px 10px;
+      padding: 8px 12px;
+      border: 4px solid #fff;
+      border-radius: 18px;
+      background: #fff2ca;
+      box-shadow: 0 5px 0 #dfb45f;
+      font-weight: 900;
+    }
+    .game.two-player .player-panel { display: flex; }
+    .game.two-player .top-player {
+      transform: rotate(180deg);
+      margin: 10px 18px 8px;
+    }
+    .game.two-player .bottom-player { margin: 8px 18px 10px; }
+    .game.two-player header,
+    .game.two-player .instruction,
+    .game.two-player .mode-panel,
+    .game.two-player .animal-lists,
+    .game.two-player .side-animal-list,
+    .game.two-player .result {
+      display: none;
+    }
+    .game.two-player .content {
+      display: block;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 0 18px;
+    }
+    .game.two-player .board {
+      width: min(100%, 460px);
+      justify-self: center;
+    }
+    .game.two-player .game-tools {
+      display: flex;
+      margin: 10px auto 8px;
+    }
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-size: clamp(20px, 5vw, 28px);
+    }
+    .player-matched {
+      min-height: 28px;
+      overflow: hidden;
+      color: #725749;
+      font-size: clamp(18px, 4.5vw, 26px);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .player-panel.active {
+      background: #ff9845;
+      color: #fff;
+      box-shadow: 0 5px 0 #d76b2d, 0 0 0 5px #fff7a8;
+      animation: panelPulse 700ms ease-in-out infinite alternate;
+    }
+    @keyframes panelPulse {
+      from { filter: brightness(1); transform: scale(1); }
+      to { filter: brightness(1.12); transform: scale(1.015); }
+    }
+    .game.two-player .top-player.active {
+      animation-name: topPanelPulse;
+    }
+    @keyframes topPanelPulse {
+      from { filter: brightness(1); transform: rotate(180deg) scale(1); }
+      to { filter: brightness(1.12); transform: rotate(180deg) scale(1.015); }
+    }
+    .home-link:focus-visible, .card:focus-visible, #restart:focus-visible {
+      outline: 4px solid #573bce;
+      outline-offset: 3px;
+    }
+    @media (max-width: 520px) {
+      body { padding: 8px; }
+      .game { border-width: 4px; border-radius: 20px; }
+      header { flex-wrap: wrap; justify-content: center; padding: 8px 12px 12px; }
+      .content { padding: 0 10px 12px; }
+      .game.two-player .content {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+      .game-nav { padding: 9px 12px 0; }
+      .board { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="동물 짝 맞추기 게임">
+    <nav class="game-nav" aria-label="게임 탐색">
+      <a class="home-link" href="../../index.html">← 게임 고르기</a>
+    </nav>
+    <div class="player-panel top-player" id="top-player">
+      <div class="player-info"><span>🐱</span><strong id="top-score">0</strong></div>
+      <div class="player-matched" id="top-matched"></div>
+    </div>
+    <header>
+      <h1>🐼 동물 짝 맞추기</h1>
+      <div class="stats" aria-live="polite">
+        <span class="pill" id="pairs">짝 0/8</span>
+        <span class="pill" id="moves">뒤집기 0</span>
+        <span class="pill" id="turn" hidden></span>
+      </div>
+    </header>
+    <section class="content">
+      <div class="mode-panel" id="mode-panel">
+        <p>몇 명이 함께 할까요?</p>
+        <div class="mode-buttons">
+          <button class="mode-button" id="one-player" type="button">🙋 1인용</button>
+          <button class="mode-button" id="two-player" type="button">👫 2인용</button>
+        </div>
+      </div>
+      <p class="instruction" id="instruction">몇 명이 함께 할지 골라요!</p>
+      <div class="board" id="board" aria-label="동물 카드 16개"></div>
+      <div class="game-tools" id="game-tools" hidden>
+        <button id="reveal-all" type="button">👀 전체 뒤집어 보기</button>
+      </div>
+      <div class="player-panel bottom-player" id="bottom-player">
+        <div class="player-info"><span>🐶</span><strong id="bottom-score">0</strong></div>
+        <div class="player-matched" id="bottom-matched"></div>
+      </div>
+      <div class="animal-lists">
+        <section class="animal-list">
+          <h2 id="matched-title">✅ 맞춘 동물</h2>
+          <div class="animal-icons" id="matched-list"><span class="empty-list">아직 없음</span></div>
+        </section>
+        <section class="animal-list">
+          <h2 id="remaining-title">❓ 남은 동물</h2>
+          <div class="animal-icons" id="remaining-list"></div>
+        </section>
+      </div>
+      <div class="result" id="result" hidden>
+        <span id="result-text">모든 짝을 찾았어요! 🎉</span>
+        <br>
+        <button id="restart" type="button">다시 하기 🔄</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const animals = ["🐶", "🐱", "🐰", "🐼", "🦊", "🐯", "🐸", "🐧"];
+      const board = document.querySelector("#board");
+      const instruction = document.querySelector("#instruction");
+      const pairsLabel = document.querySelector("#pairs");
+      const movesLabel = document.querySelector("#moves");
+      const turnLabel = document.querySelector("#turn");
+      const result = document.querySelector("#result");
+      const resultText = document.querySelector("#result-text");
+      const restartButton = document.querySelector("#restart");
+      const modePanel = document.querySelector("#mode-panel");
+      const onePlayerButton = document.querySelector("#one-player");
+      const twoPlayerButton = document.querySelector("#two-player");
+      const revealButton = document.querySelector("#reveal-all");
+      const gameTools = document.querySelector("#game-tools");
+      const matchedList = document.querySelector("#matched-list");
+      const remainingList = document.querySelector("#remaining-list");
+      const game = document.querySelector(".game");
+      const topPlayer = document.querySelector("#top-player");
+      const bottomPlayer = document.querySelector("#bottom-player");
+      const topScore = document.querySelector("#top-score");
+      const bottomScore = document.querySelector("#bottom-score");
+      const topMatched = document.querySelector("#top-matched");
+      const bottomMatched = document.querySelector("#bottom-matched");
+      let openCards = [];
+      let matchedPairs = 0;
+      let moveCount = 0;
+      let locked = false;
+      let playerCount = 1;
+      let currentPlayer = 1;
+      let playerScores = [0, 0];
+      let playerMatchedAnimals = [new Set(), new Set()];
+      let matchedAnimals = new Set();
+      let previewTimer = 0;
+      let revealTimer = 0;
+
+      function shuffle(items) {
+        const copy = items.slice();
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function updateAnimalLists() {
+        if (matchedAnimals.size === 0) {
+          matchedList.innerHTML = '<span class="empty-list">아직 없음</span>';
+        } else {
+          matchedList.textContent = animals.filter(animal => matchedAnimals.has(animal)).join(" ");
+        }
+        const remainingAnimals = animals.filter(animal => !matchedAnimals.has(animal));
+        remainingList.textContent = remainingAnimals.join(" ");
+      }
+
+      function updateTurnLabel() {
+        if (playerCount === 1) {
+          turnLabel.hidden = true;
+          game.classList.remove("two-player");
+          topPlayer.classList.remove("active");
+          bottomPlayer.classList.remove("active");
+          return;
+        }
+        turnLabel.hidden = false;
+        game.classList.add("two-player");
+        turnLabel.textContent = currentPlayer === 1 ? "위쪽 차례" : "아래쪽 차례";
+        topPlayer.classList.toggle("active", currentPlayer === 1);
+        bottomPlayer.classList.toggle("active", currentPlayer === 2);
+        topScore.textContent = String(playerScores[0]);
+        bottomScore.textContent = String(playerScores[1]);
+        topMatched.textContent = Array.from(playerMatchedAnimals[0]).join(" ");
+        bottomMatched.textContent = Array.from(playerMatchedAnimals[1]).join(" ");
+      }
+
+      function createBoard() {
+        board.replaceChildren(...shuffle(animals.flatMap(animal => [animal, animal])).map((animal, index) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "card";
+          card.dataset.animal = animal;
+          card.setAttribute("aria-label", "뒤집히지 않은 카드");
+          card.innerHTML =
+            '<span class="card-inner">' +
+              '<span class="card-face card-back" aria-hidden="true"></span>' +
+              '<span class="card-face card-front" aria-hidden="true">' + animal + "</span>" +
+            "</span>";
+          card.addEventListener("click", () => flipCard(card));
+          card.dataset.index = String(index);
+          return card;
+        }));
+      }
+
+      function revealInitialCards() {
+        locked = true;
+        revealButton.disabled = true;
+        const cards = Array.from(board.querySelectorAll(".card"));
+        cards.forEach(card => card.classList.add("flipped"));
+        let seconds = 5;
+        instruction.textContent = `카드 위치를 잘 봐요! ${seconds}초`;
+        previewTimer = window.setInterval(() => {
+          seconds -= 1;
+          if (seconds > 0) {
+            instruction.textContent = `카드 위치를 잘 봐요! ${seconds}초`;
+            return;
+          }
+          window.clearInterval(previewTimer);
+          previewTimer = 0;
+          cards.forEach(card => {
+            card.classList.remove("flipped");
+            card.setAttribute("aria-label", "뒤집히지 않은 카드");
+          });
+          locked = false;
+          revealButton.disabled = false;
+          instruction.textContent = "카드를 두 개만 골라 같은 동물인지 맞혀요!";
+        }, 1000);
+      }
+
+      function startGame(count) {
+        playerCount = count;
+        modePanel.hidden = true;
+        gameTools.hidden = false;
+        openCards = [];
+        matchedPairs = 0;
+        moveCount = 0;
+        locked = false;
+        currentPlayer = 1;
+        playerScores = [0, 0];
+        playerMatchedAnimals = [new Set(), new Set()];
+        matchedAnimals = new Set();
+        pairsLabel.textContent = "짝 0/8";
+        movesLabel.textContent = "뒤집기 0";
+        result.hidden = true;
+        updateTurnLabel();
+        updateAnimalLists();
+        createBoard();
+        revealInitialCards();
+      }
+
+      function flipCard(card) {
+        if (locked || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+        card.classList.add("flipped");
+        card.setAttribute("aria-label", card.dataset.animal + " 카드");
+        openCards.push(card);
+
+        if (openCards.length !== 2) {
+          instruction.textContent = "한 개 더 골라 같은 동물인지 확인해요!";
+          return;
+        }
+
+        locked = true;
+        moveCount += 1;
+        movesLabel.textContent = "뒤집기 " + moveCount;
+
+        const [first, second] = openCards;
+        if (first.dataset.animal === second.dataset.animal) {
+          matchedPairs += 1;
+          pairsLabel.textContent = "짝 " + matchedPairs + "/8";
+          matchedAnimals.add(first.dataset.animal);
+          updateAnimalLists();
+          if (playerCount === 2) {
+            playerScores[currentPlayer - 1] += 1;
+            playerMatchedAnimals[currentPlayer - 1].add(first.dataset.animal);
+          }
+          instruction.textContent = "좋아요! 같은 동물 짝이에요! 🎉";
+          first.classList.add("matched");
+          second.classList.add("matched");
+          openCards = [];
+          window.setTimeout(() => {
+            locked = false;
+            if (matchedPairs === 8) {
+              instruction.textContent = "모든 동물 짝을 찾았어요!";
+              if (playerCount === 2) {
+                const winner = playerScores[0] === playerScores[1]
+                  ? "무승부!"
+                  : (playerScores[0] > playerScores[1] ? "1번이 이겼어요!" : "2번이 이겼어요!");
+                resultText.textContent = `${winner} ${playerScores[0]} : ${playerScores[1]} 🎉`;
+              } else {
+                resultText.textContent = "모두 완성! 뒤집기 " + moveCount + "번 🎉";
+              }
+              result.hidden = false;
+              restartButton.focus();
+            } else {
+              if (playerCount === 2) {
+                instruction.textContent = `${currentPlayer}번이 계속해요! 같은 동물 짝이에요!`;
+              } else {
+                instruction.textContent = "다음 카드 두 개를 골라요!";
+              }
+              updateTurnLabel();
+            }
+          }, 420);
+        } else {
+          instruction.textContent = "다른 동물이에요. 다시 뒤집어요!";
+          first.classList.add("wrong");
+          second.classList.add("wrong");
+          window.setTimeout(() => {
+            first.classList.remove("flipped", "wrong");
+            second.classList.remove("flipped", "wrong");
+            first.setAttribute("aria-label", "뒤집히지 않은 카드");
+            second.setAttribute("aria-label", "뒤집히지 않은 카드");
+            openCards = [];
+            locked = false;
+            if (playerCount === 2) {
+              currentPlayer = currentPlayer === 1 ? 2 : 1;
+              updateTurnLabel();
+              instruction.textContent = `${currentPlayer}번 차례예요! 카드를 골라요!`;
+            } else {
+              instruction.textContent = "카드를 두 개만 골라 같은 동물인지 맞혀요!";
+            }
+          }, 850);
+        }
+      }
+
+      function revealAllCards() {
+        if (locked || openCards.length > 0) return;
+        locked = true;
+        revealButton.disabled = true;
+        const cards = Array.from(board.querySelectorAll(".card:not(.matched)"));
+        cards.forEach(card => card.classList.add("flipped"));
+        instruction.textContent = "모든 카드 위치를 봐요! 3초";
+        let seconds = 3;
+        revealTimer = window.setInterval(() => {
+          seconds -= 1;
+          if (seconds > 0) {
+            instruction.textContent = `모든 카드 위치를 봐요! ${seconds}초`;
+            return;
+          }
+          window.clearInterval(revealTimer);
+          revealTimer = 0;
+          cards.forEach(card => card.classList.remove("flipped"));
+          locked = false;
+          revealButton.disabled = false;
+          instruction.textContent = "카드를 두 개만 골라 같은 동물인지 맞혀요!";
+        }, 1000);
+      }
+
+      function showModeSelection() {
+        window.clearInterval(previewTimer);
+        window.clearInterval(revealTimer);
+        modePanel.hidden = false;
+        gameTools.hidden = true;
+        board.replaceChildren();
+        pairsLabel.textContent = "짝 0/8";
+        movesLabel.textContent = "뒤집기 0";
+        turnLabel.hidden = true;
+        game.classList.remove("two-player");
+        topPlayer.classList.remove("active");
+        bottomPlayer.classList.remove("active");
+        matchedAnimals = new Set();
+        updateAnimalLists();
+        instruction.textContent = "몇 명이 함께 할지 골라요!";
+        result.hidden = true;
+      }
+
+      onePlayerButton.addEventListener("click", () => startGame(1));
+      twoPlayerButton.addEventListener("click", () => startGame(2));
+      revealButton.addEventListener("click", revealAllCards);
+      restartButton.addEventListener("click", showModeSelection);
+      showModeSelection();
+    })();
+  </script>
+</body>
+</html>

@@ -383,6 +383,18 @@
       .card-back { font-size: clamp(20px, 8vw, 32px); }
       .animal-lists { margin-top: 5px; }
     }
+
+    @media (min-width: 521px) and (max-width: 900px) {
+      body { padding: 8px; }
+      .game {
+        width: min(520px, calc(100vw - 16px), calc((100dvh - 16px) * 0.78));
+        max-height: calc(100dvh - 16px);
+        overflow-y: auto;
+      }
+      .board { width: min(100%, 420px, calc(100dvh - 300px)); }
+      .game.two-player .board { width: min(100%, 420px, calc(100dvh - 220px)); }
+      .animal-lists { width: min(100%, 420px); }
+    }
   </style>
 </head>
 <body>

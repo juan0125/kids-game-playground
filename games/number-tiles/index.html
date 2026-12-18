@@ -518,6 +518,17 @@
       .history { padding: 6px; }
     }
 
+    @media (min-width: 521px) and (max-width: 900px) {
+      body { padding: 8px; }
+      .game {
+        width: min(520px, calc(100vw - 16px), calc((100dvh - 16px) * 0.78));
+        max-height: calc(100dvh - 16px);
+        overflow-y: auto;
+      }
+      .board { width: min(100%, 420px); max-height: 420px; }
+      .history { width: min(100%, 420px); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
       .tile.cracking {

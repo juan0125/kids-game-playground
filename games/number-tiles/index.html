@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a9e8ff">
+  <title>숫자 타일 깨기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Noto Sans KR", system-ui, sans-serif;
+      color: #493c36;
+      background: #b9efff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 13% 14%, #fff5b9 0 42px, transparent 43px),
+        linear-gradient(#a9e8ff 0 48%, #c4efa5 48% 100%);
+    }
+
+    button, input { font: inherit; }
+
+    .game {
+      width: min(100%, 620px);
+      padding: 14px;
+      border: 6px solid #fff;
+      border-radius: 30px;
+      background: #fffaf0;
+      box-shadow: 0 12px 0 #83c8d6, 0 20px 36px #4c9db577;
+    }
+
+    .home-link {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #537f63;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .home-link:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 4px solid #5542b8;
+      outline-offset: 3px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 4px 16px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #764934;
+      font-size: clamp(22px, 5vw, 32px);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .pill {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .panel {
+      padding: clamp(16px, 5vw, 28px);
+      border-radius: 24px;
+      background: #fff2ca;
+      text-align: center;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      color: #d66e3c;
+      font-size: clamp(24px, 5vw, 34px);
+    }
+
+    .panel p {
+      margin: 0 0 20px;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .range-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 0 auto 10px;
+      text-align: left;
+    }
+
+    .range-fields label {
+      display: grid;
+      gap: 7px;
+      color: #6a5141;
+      font-weight: 900;
+    }
+
+    input {
+      width: 100%;
+      min-height: 54px;
+      border: 3px solid #f3d996;
+      border-radius: 15px;
+      padding: 8px 12px;
+      background: #fff;
+      color: #493c36;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .hint {
+      margin: 0 0 18px !important;
+      color: #746653;
+      font-size: 14px !important;
+    }
+
+    .error {
+      min-height: 24px;
+      margin: 0 0 8px !important;
+      color: #b43e3e;
+      font-size: 15px !important;
+      font-weight: 800;
+    }
+
+    button {
+      min-height: 54px;
+      border: 0;
+      border-radius: 17px;
+      padding: 11px 22px;
+      background: #ff9845;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #d76b2d;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:hover { background: #ffad58; }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 #d76b2d; }
+
+    .game-area { position: relative; text-align: center; }
+    .game-area[hidden], .setup[hidden], .result[hidden] { display: none; }
+
+    .instruction {
+      margin: 2px 0 13px;
+      color: #725749;
+      font-size: clamp(16px, 3.8vw, 20px);
+      font-weight: 800;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(7px, 2vw, 12px);
+      width: min(100%, 490px);
+      margin: 0 auto;
+      padding: clamp(9px, 2.5vw, 14px);
+      border: 4px solid #fff;
+      border-radius: 24px;
+      background: #d9f3dd;
+      box-shadow: inset 0 3px 8px #4a9b5b22;
+    }
+
+    .history {
+      width: min(100%, 490px);
+      margin: 14px auto 0;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: inset 0 2px 7px #67533d16;
+    }
+
+    .history-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .history-heading h2 {
+      margin: 0;
+      color: #725749;
+      font-size: 16px;
+    }
+
+    .history-heading span {
+      color: #8b7a68;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      height: 36px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .history-slot {
+      position: relative;
+      height: 36px;
+    }
+
+    .history-list:focus-visible {
+      outline: 3px solid #5542b8;
+      outline-offset: 3px;
+    }
+
+    .history-number {
+      flex: 0 0 auto;
+      min-width: 34px;
+      min-height: 36px;
+      display: grid;
+      place-items: center;
+      padding: 2px 6px;
+      border: 2px solid hsl(var(--tile-hue) 65% 58%);
+      border-radius: 10px;
+      background: hsl(var(--tile-hue) 82% 82%);
+      color: #493c36;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .history-number.rainbow {
+      border-color: #fff;
+      background: linear-gradient(135deg, #ff7777 0 17%, #ffb84d 17% 34%, #ffe65b 34% 50%, #69ce7a 50% 67%, #63b9f4 67% 84%, #ae82ec 84%);
+      color: #332950;
+    }
+
+    .history-empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      color: #8b7a68;
+      font-size: 14px;
+    }
+
+    .history-empty[hidden] { display: none; }
+
+    .tile {
+      aspect-ratio: 1;
+      min-width: 0;
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      padding: 3px;
+      border: 3px solid hsl(var(--tile-hue) 65% 54%);
+      border-radius: clamp(10px, 3vw, 18px);
+      background: hsl(var(--tile-hue) 82% 76%);
+      color: #493c36;
+      font-size: clamp(17px, 5.5vw, 31px);
+      box-shadow: 0 4px 0 hsl(var(--tile-hue) 58% 55%);
+      transition: transform 120ms ease, opacity 120ms ease, filter 120ms ease;
+    }
+
+    .tile:hover { filter: brightness(1.05); transform: translateY(-2px); }
+    .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 hsl(var(--tile-hue) 58% 55%); }
+
+    .tile.rainbow {
+      border-color: #fff;
+      background: linear-gradient(135deg, #ff7777 0 17%, #ffb84d 17% 34%, #ffe65b 34% 50%, #69ce7a 50% 67%, #63b9f4 67% 84%, #ae82ec 84%);
+      box-shadow: 0 4px 0 #9872c5;
+      color: #332950;
+      text-shadow: 0 1px 0 #fff;
+    }
+
+    .tile.cracking {
+      z-index: 1;
+      pointer-events: none;
+      animation: tile-crack 620ms cubic-bezier(.2, .75, .3, 1) forwards;
+    }
+
+    .tile.cracking::before {
+      content: "";
+      position: absolute;
+      inset: -25%;
+      z-index: 2;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, #fff 0, #bff5ff 25%, #64caff 47%, transparent 72%);
+      animation: ice-flash 620ms ease-out forwards;
+    }
+
+    .tile-effects {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .tile-hammer {
+      position: absolute;
+      top: -30%;
+      left: 50%;
+      font-size: clamp(36px, 10vw, 54px);
+      line-height: 1;
+      opacity: 0;
+      filter: drop-shadow(2px 4px 1px #493c3666);
+      transform-origin: 75% 80%;
+    }
+
+    .tile.cracking .tile-hammer { animation: hammer-slam 500ms cubic-bezier(.25, .6, .3, 1) both; }
+
+    .ice-shard {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 30%;
+      height: 38%;
+      border: 1px solid #fff;
+      background: linear-gradient(145deg, #fff 0%, #b8f1ff 42%, #5ab9ed 100%);
+      opacity: 0;
+      filter: drop-shadow(0 1px 2px #248cc088);
+    }
+
+    .tile.cracking .ice-shard { animation: ice-shatter 520ms cubic-bezier(.15, .55, .3, 1) 80ms both; }
+    .shard-1 { --shard-x: -34px; --shard-y: -36px; --shard-r: -80deg; clip-path: polygon(50% 0, 100% 48%, 39% 100%, 0 40%); }
+    .shard-2 { --shard-x: 34px; --shard-y: -34px; --shard-r: 75deg; clip-path: polygon(0 18%, 72% 0, 100% 65%, 44% 100%); }
+    .shard-3 { --shard-x: -38px; --shard-y: 8px; --shard-r: -125deg; clip-path: polygon(35% 0, 100% 32%, 76% 100%, 0 74%); }
+    .shard-4 { --shard-x: 38px; --shard-y: 10px; --shard-r: 110deg; clip-path: polygon(0 0, 72% 22%, 100% 80%, 24% 100%); }
+    .shard-5 { --shard-x: -26px; --shard-y: 37px; --shard-r: -55deg; clip-path: polygon(18% 0, 100% 45%, 61% 100%, 0 68%); }
+    .shard-6 { --shard-x: 28px; --shard-y: 38px; --shard-r: 95deg; clip-path: polygon(38% 0, 100% 30%, 78% 100%, 0 72%); }
+
+    .tile.cracking.milestone {
+      animation-name: milestone-crack;
+    }
+
+    .tile.cracking.milestone::before {
+      background: radial-gradient(circle, #fff 0, #fff4ad 24%, #82e1ff 48%, transparent 72%);
+    }
+
+    .tile.wrong { animation: wobble 220ms ease-in-out; }
+
+    @keyframes tile-crack {
+      0%, 30% { transform: scale(1) rotate(0); opacity: 1; filter: brightness(1); }
+      34% { transform: translateX(-4px) scale(1.07) rotate(-3deg); filter: brightness(1.35); }
+      42% { transform: translateX(5px) scale(1.04) rotate(3deg); }
+      100% { transform: scale(.2) rotate(14deg); opacity: 0; filter: brightness(1.5); }
+    }
+
+    @keyframes milestone-crack {
+      0%, 30% { transform: scale(1) rotate(0); opacity: 1; filter: brightness(1); }
+      34% { transform: translateX(-7px) scale(1.14) rotate(-5deg); filter: brightness(1.7); }
+      42% { transform: translateX(7px) scale(1.1) rotate(5deg); }
+      100% { transform: scale(.12) rotate(24deg); opacity: 0; filter: brightness(1.8); }
+    }
+
+    @keyframes ice-flash {
+      0%, 30% { transform: scale(.1); opacity: 0; }
+      38% { transform: scale(.75); opacity: 1; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    @keyframes ice-shatter {
+      0%, 28% { transform: translate(-50%, -50%) scale(.1) rotate(0); opacity: 0; }
+      38% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+      100% {
+        transform: translate(calc(-50% + var(--shard-x)), calc(-50% + var(--shard-y))) scale(.55) rotate(var(--shard-r));
+        opacity: 0;
+      }
+    }
+
+    @keyframes hammer-slam {
+      0%, 4% { transform: translate(-50%, -75%) rotate(-48deg) scale(1.2); opacity: 0; }
+      18% { transform: translate(-50%, -25%) rotate(-48deg) scale(1.2); opacity: 1; }
+      34% { transform: translate(-50%, 32%) rotate(4deg) scale(.95); opacity: 1; }
+      43% { transform: translate(-50%, 24%) rotate(12deg) scale(1.08); opacity: 1; }
+      58% { transform: translate(-50%, -5%) rotate(-25deg) scale(1.05); opacity: 1; }
+      74%, 100% { transform: translate(-50%, -75%) rotate(-48deg) scale(.9); opacity: 0; }
+    }
+
+    .game-area.quaking { animation: earthquake 620ms ease-out; }
+    .game-area.quaking::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: #dff8ff55;
+      animation: quake-flash 620ms ease-out;
+    }
+
+    .game-area.quaking .board {
+      box-shadow: 0 0 0 5px #fff9, 0 0 30px #57bfe9, inset 0 3px 8px #4a9b5b22;
+    }
+
+    @keyframes earthquake {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      8% { transform: translate(-8px, 3px) rotate(-1.4deg); }
+      16% { transform: translate(8px, -4px) rotate(1.5deg); }
+      25% { transform: translate(-7px, 4px) rotate(-1.2deg); }
+      34% { transform: translate(7px, -3px) rotate(1.2deg); }
+      44% { transform: translate(-5px, 2px) rotate(-.8deg); }
+      54% { transform: translate(5px, -2px) rotate(.8deg); }
+      66% { transform: translate(-3px, 1px) rotate(-.4deg); }
+      78% { transform: translate(3px, -1px) rotate(.4deg); }
+    }
+
+    @keyframes quake-flash {
+      0%, 100% { opacity: 0; }
+      18% { opacity: 1; }
+      38% { opacity: .25; }
+      55% { opacity: .75; }
+      72% { opacity: .15; }
+    }
+
+    @keyframes wobble {
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .result {
+      margin: 16px auto 0;
+      color: #477a52;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 17px;
+    }
+
+    .secondary {
+      background: #69bce8;
+      box-shadow: 0 5px 0 #408dbb;
+      font-size: 16px;
+    }
+
+    .secondary:hover { background: #81cef3; }
+    .secondary:active { box-shadow: 0 2px 0 #408dbb; }
+
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .game { border-width: 4px; border-radius: 22px; padding: 10px; }
+      header { align-items: flex-start; flex-direction: column; }
+      .stats { justify-content: flex-start; }
+      .range-fields { gap: 8px; }
+      .controls { flex-direction: column; }
+      .controls button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .tile.cracking {
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+        outline: 4px solid #fff;
+        box-shadow: 0 0 0 9px #8ce9ff, 0 0 24px #d5faff;
+      }
+      .tile.cracking::before { animation: none !important; opacity: .9; transform: none; }
+      .tile.cracking .tile-hammer {
+        animation: none !important;
+        opacity: 1;
+        transform: translate(-50%, 35%) rotate(8deg) scale(1.05);
+      }
+      .tile.cracking .ice-shard {
+        animation: none !important;
+        opacity: .96;
+        transform: translate(calc(-50% + var(--shard-x)), calc(-50% + var(--shard-y))) rotate(var(--shard-r)) scale(.7);
+      }
+      .tile.cracking.milestone { box-shadow: 0 0 0 10px #ffe773, 0 0 30px #57c8f4; }
+      .game-area.quaking {
+        animation: none !important;
+        border-radius: 20px;
+        outline: 5px solid #ffe773;
+        box-shadow: 0 0 0 12px #ffe77366;
+      }
+      .game-area.quaking::before { animation: none !important; opacity: .4; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <a class="home-link" href="../../index.html">← 게임 고르기</a>
+    <header>
+      <h1>🔢 숫자 타일 깨기</h1>
+      <div class="stats" aria-live="polite">
+        <span class="pill" id="next-label">다음: -</span>
+        <span class="pill" id="progress-label">깬 타일: 0</span>
+      </div>
+    </header>
+
+    <section class="panel setup" id="setup">
+      <h2>어디부터 깰까요?</h2>
+      <p>숫자는 무작위로 놓여요.<br>차례대로 깨면 그 자리에 다음 숫자가 나타나요!</p>
+      <form id="range-form" novalidate>
+        <div class="range-fields">
+          <label for="start-number">시작 숫자
+            <input id="start-number" type="number" value="1" step="1" inputmode="numeric">
+          </label>
+          <label for="end-number">끝 숫자
+            <input id="end-number" type="number" step="1" inputmode="numeric" placeholder="계속">
+          </label>
+        </div>
+        <p class="hint">끝 숫자를 비워 두면 끝없이 계속돼요.</p>
+        <p class="error" id="form-error" role="alert"></p>
+        <button type="submit">시작하기! ✨</button>
+      </form>
+    </section>
+
+    <section class="game-area" id="game-area" hidden>
+      <p class="instruction" id="instruction" aria-live="polite">다음 숫자를 찾아 눌러요!</p>
+      <div class="board" id="board" role="group" aria-label="숫자 타일 4행 4열"></div>
+      <section class="history" aria-labelledby="history-title">
+        <div class="history-heading">
+          <h2 id="history-title">최근에 깬 숫자</h2>
+          <span>오래된 순 → 최신</span>
+        </div>
+        <div class="history-slot">
+          <ol class="history-list" id="history-list" aria-label="최근 깬 숫자를 순서대로, 좌우로 스크롤 가능" tabindex="0"></ol>
+          <p class="history-empty" id="history-empty">타일을 깨면 최근 10개가 여기에 보여요.</p>
+        </div>
+      </section>
+      <p class="result" id="result" aria-live="polite" hidden></p>
+      <div class="controls">
+        <button class="secondary" id="change-range" type="button">범위 바꾸기</button>
+        <button id="restart" type="button" hidden>다시 하기 🔁</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const form = document.querySelector("#range-form");
+      const startInput = document.querySelector("#start-number");
+      const endInput = document.querySelector("#end-number");
+      const formError = document.querySelector("#form-error");
+      const setup = document.querySelector("#setup");
+      const gameArea = document.querySelector("#game-area");
+      const board = document.querySelector("#board");
+      const historyList = document.querySelector("#history-list");
+      const historyEmpty = document.querySelector("#history-empty");
+      const nextLabel = document.querySelector("#next-label");
+      const progressLabel = document.querySelector("#progress-label");
+      const instruction = document.querySelector("#instruction");
+      const result = document.querySelector("#result");
+      const changeRangeButton = document.querySelector("#change-range");
+      const restartButton = document.querySelector("#restart");
+      const maxSafeInteger = Number.MAX_SAFE_INTEGER;
+
+      let firstNumber = 1;
+      let nextNumber = 1;
+      let nextSpawnNumber = 1;
+      let lastNumber = null;
+      let brokenCount = 0;
+      let complete = false;
+      let completionPending = false;
+      let pendingBreaks = 0;
+      let gameRun = 0;
+      let quakeTimer = 0;
+      let recentNumbers = [];
+
+      function readInteger(input, label, optional) {
+        const value = input.value.trim();
+        if (optional && value === "") return null;
+        if (value === "") {
+          throw new Error(label + "를 입력해 주세요.");
+        }
+        const parsed = Number(value);
+        if (!Number.isSafeInteger(parsed)) {
+          throw new Error(label + "는 안전한 정수로 입력해 주세요.");
+        }
+        return parsed;
+      }
+
+      function tileColor(number) {
+        return Math.floor(number / 10) * 43 % 360;
+      }
+
+      function createTile(value) {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "tile" + (value % 10 === 0 ? " rainbow" : "");
+        tile.textContent = String(value);
+        tile.setAttribute("aria-label", value + " 타일");
+        tile.dataset.number = String(value);
+        tile.style.setProperty("--tile-hue", tileColor(value));
+        const effects = document.createElement("span");
+        effects.className = "tile-effects";
+        effects.setAttribute("aria-hidden", "true");
+        const hammer = document.createElement("span");
+        hammer.className = "tile-hammer";
+        hammer.textContent = "🔨";
+        const shards = document.createElement("span");
+        shards.className = "tile-shards";
+        for (let index = 1; index <= 6; index += 1) {
+          const shard = document.createElement("span");
+          shard.className = "ice-shard shard-" + index;
+          shards.append(shard);
+        }
+        effects.append(hammer, shards);
+        tile.append(effects);
+        tile.addEventListener("click", () => breakTile(tile));
+        return tile;
+      }
+
+      function renderBoard() {
+        const values = [];
+        let value = nextNumber;
+        for (let index = 0; index < 16; index += 1) {
+          if (value > maxSafeInteger || (lastNumber !== null && value > lastNumber)) break;
+          values.push(value);
+          value += 1;
+        }
+        nextSpawnNumber = value;
+        for (let index = values.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [values[index], values[swapIndex]] = [values[swapIndex], values[index]];
+        }
+        board.replaceChildren(...values.map(createTile));
+      }
+
+      function updateStatus() {
+        nextLabel.textContent = complete ? "완성! 🎉" : completionPending ? "마무리 중..." : "다음: " + nextNumber;
+        progressLabel.textContent = lastNumber === null
+          ? "깬 타일: " + brokenCount + "개"
+          : "깬 타일: " + brokenCount + " / " + (lastNumber - firstNumber + 1);
+      }
+
+      function renderHistory() {
+        historyList.replaceChildren(...recentNumbers.map(number => {
+          const item = document.createElement("li");
+          item.className = "history-number" + (number % 10 === 0 ? " rainbow" : "");
+          item.textContent = String(number);
+          item.style.setProperty("--tile-hue", tileColor(number));
+          return item;
+        }));
+        historyEmpty.hidden = recentNumbers.length > 0;
+      }
+
+      function finishGame() {
+        complete = true;
+        updateStatus();
+        instruction.textContent = "모든 타일을 다 깼어요!";
+        result.textContent = "정말 멋져요! " + brokenCount + "개의 타일을 깼어요 🎊";
+        result.hidden = false;
+        restartButton.hidden = false;
+        board.querySelectorAll("button").forEach(tile => { tile.disabled = true; });
+      }
+
+      function triggerQuake() {
+        window.clearTimeout(quakeTimer);
+        gameArea.classList.remove("quaking");
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          void gameArea.offsetWidth;
+        }
+        gameArea.classList.add("quaking");
+        quakeTimer = window.setTimeout(() => {
+          gameArea.classList.remove("quaking");
+          quakeTimer = 0;
+        }, 620);
+      }
+
+      function breakTile(tile) {
+        if (complete || completionPending || tile.classList.contains("cracking")) return;
+        const selected = Number(tile.dataset.number);
+        if (selected !== nextNumber) {
+          tile.classList.remove("wrong");
+          void tile.offsetWidth;
+          tile.classList.add("wrong");
+          instruction.textContent = nextNumber + " 타일을 먼저 찾아요!";
+          return;
+        }
+
+        const isFinalTile = selected === lastNumber || selected === maxSafeInteger;
+        const run = gameRun;
+        tile.classList.add("cracking");
+        const milestone = selected % 10 === 0;
+        if (milestone) {
+          tile.classList.add("milestone");
+          triggerQuake();
+        }
+        pendingBreaks += 1;
+        recentNumbers.push(selected);
+        if (recentNumbers.length > 10) recentNumbers.shift();
+        renderHistory();
+        brokenCount += 1;
+        if (isFinalTile) {
+          completionPending = true;
+          instruction.textContent = "마지막 타일이 깨지는 중이에요!";
+        } else {
+          nextNumber = selected + 1;
+          instruction.textContent = "좋아요! 다음 숫자를 찾아 눌러요.";
+        }
+        updateStatus();
+        if (!completionPending) {
+          const nextTile = board.querySelector('[data-number="' + nextNumber + '"]');
+          if (nextTile) nextTile.focus();
+        }
+
+        const crackDelay = 620;
+        window.setTimeout(() => {
+          if (run !== gameRun) return;
+          if (isFinalTile) {
+            tile.remove();
+          } else if (nextSpawnNumber <= maxSafeInteger && (lastNumber === null || nextSpawnNumber <= lastNumber)) {
+            tile.replaceWith(createTile(nextSpawnNumber));
+            nextSpawnNumber += 1;
+          } else {
+            tile.remove();
+          }
+          pendingBreaks -= 1;
+          if (completionPending && pendingBreaks === 0) finishGame();
+        }, crackDelay);
+      }
+
+      function startGame(start, end) {
+        gameRun += 1;
+        firstNumber = start;
+        nextNumber = start;
+        lastNumber = end;
+        brokenCount = 0;
+        recentNumbers = [];
+        renderHistory();
+        complete = false;
+        completionPending = false;
+        pendingBreaks = 0;
+        window.clearTimeout(quakeTimer);
+        gameArea.classList.remove("quaking");
+        formError.textContent = "";
+        setup.hidden = true;
+        gameArea.hidden = false;
+        result.hidden = true;
+        restartButton.hidden = true;
+        instruction.textContent = "다음 숫자를 찾아 눌러요!";
+        updateStatus();
+        renderBoard();
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        try {
+          const start = readInteger(startInput, "시작 숫자", false);
+          const end = readInteger(endInput, "끝 숫자", true);
+          if (end !== null && end < start) {
+            throw new Error("끝 숫자는 시작 숫자보다 작을 수 없어요.");
+          }
+          startGame(start, end);
+        } catch (error) {
+          formError.textContent = error.message;
+        }
+      });
+
+      changeRangeButton.addEventListener("click", () => {
+        gameArea.hidden = true;
+        setup.hidden = false;
+        formError.textContent = "";
+        startInput.focus();
+      });
+
+      restartButton.addEventListener("click", () => startGame(firstNumber, lastNumber));
+      updateStatus();
+    })();
+  </script>
+</body>
+</html>

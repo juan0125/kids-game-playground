@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a9e8ff">
+  <title>꼬마 게임 놀이터</title>
+  <style>
+    :root {
+      font-family: "Trebuchet MS", "Noto Sans KR", system-ui, sans-serif;
+      color: #493c36;
+      background: #b9efff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 18px 48px;
+      background:
+        radial-gradient(circle at 12% 18%, #fff5b9 0 42px, transparent 43px),
+        linear-gradient(#a9e8ff 0 48%, #c4efa5 48% 100%);
+    }
+
+    main {
+      width: min(100%, 900px);
+      margin: 0 auto;
+    }
+
+    header {
+      margin: 0 auto 28px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      color: #724a39;
+      font-size: clamp(32px, 7vw, 54px);
+      text-shadow: 0 3px #fff;
+    }
+
+    header p {
+      margin: 12px 0 0;
+      font-size: clamp(17px, 3.5vw, 22px);
+      font-weight: 700;
+    }
+
+    .games {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 24px;
+      border: 6px solid #fff;
+      border-radius: 30px;
+      background: #fffaf0;
+      box-shadow: 0 9px 0 #83c8d6, 0 16px 26px #4c9db533;
+    }
+
+    a.game-card {
+      color: inherit;
+      text-decoration: none;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    a.game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 0 #83c8d6, 0 20px 30px #4c9db544;
+    }
+
+    a.game-card:focus-visible {
+      outline: 5px solid #5542b8;
+      outline-offset: 5px;
+    }
+
+    .picture {
+      width: 82px;
+      height: 82px;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background: #ffe8ad;
+      font-size: 52px;
+    }
+
+    h2 {
+      margin: 18px 0 7px;
+      color: #d66e3c;
+      font-size: 26px;
+    }
+
+    .description {
+      margin: 0 0 20px;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .play {
+      margin-top: auto;
+      padding: 11px 18px;
+      border-radius: 15px;
+      background: #ff9845;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .coming-soon {
+      border-style: dashed;
+      background: #ffffffaa;
+      box-shadow: 0 9px 0 #a6d9bb;
+    }
+
+    .coming-soon .picture { background: #d9f3dd; }
+    .coming-soon h2 { color: #6b9b72; }
+
+    footer {
+      margin-top: 30px;
+      color: #526e54;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      a.game-card { transition: none; }
+      a.game-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>🎮 꼬마 게임 놀이터</h1>
+      <p>하고 싶은 게임을 골라서 시작해요!</p>
+    </header>
+
+    <section class="games" aria-label="게임 목록">
+      <a class="game-card" href="./games/hamster/index.html">
+        <span class="picture" aria-hidden="true">🐹</span>
+        <h2>햄찌의 드라이브</h2>
+        <p class="description">좌우로 달리며 별과 당근을 모아봐요!</p>
+        <span class="play">게임 시작 🚗</span>
+      </a>
+
+      <article class="game-card coming-soon">
+        <span class="picture" aria-hidden="true">🌈</span>
+        <h2>새 게임 준비 중</h2>
+        <p class="description">새로운 게임이 곧 놀이터에 찾아와요.</p>
+        <span class="play">곧 만나요!</span>
+      </article>
+    </section>
+
+    <footer>즐겁고 안전하게 놀아요! ✨</footer>
+  </main>
+</body>
+</html>

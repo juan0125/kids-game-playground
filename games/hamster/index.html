@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8bd8ff">
+  <title>햄찌의 신나는 드라이브</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Noto Sans KR", system-ui, sans-serif;
+      background: #b9efff;
+      color: #493c36;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        radial-gradient(ellipse at 15% 15%, #fff9c9 0 7%, transparent 7.5%),
+        linear-gradient(#9be2ff 0 58%, #b8ed9c 58% 100%);
+    }
+
+    .game {
+      width: min(100%, 620px);
+      overflow: hidden;
+      border: 6px solid #fff;
+      border-radius: 28px;
+      background: #fff8df;
+      box-shadow: 0 12px 0 #72c4db, 0 20px 36px #4c9db577;
+    }
+
+    .game-nav { padding: 12px 18px 0; }
+
+    .home-link {
+      display: inline-flex;
+      min-height: 36px;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #537f63;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .home-link:focus-visible { outline: 3px solid #5542b8; outline-offset: 2px; }
+
+    header {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #764934;
+      font-size: clamp(20px, 4vw, 30px);
+    }
+
+    .score {
+      display: flex;
+      gap: 10px;
+      font-size: clamp(14px, 3vw, 19px);
+      font-weight: 800;
+    }
+
+    .pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .stage {
+      position: relative;
+      background: #a7e4ff;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      touch-action: pan-y;
+    }
+
+    .message {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #fff6d8a8;
+      text-align: center;
+    }
+
+    .message[hidden] { display: none; }
+
+    .card {
+      width: min(100%, 440px);
+      padding: 20px;
+      border: 5px solid #fff;
+      border-radius: 25px;
+      background: #fffaf0;
+      box-shadow: 0 8px 0 #e7b866;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      color: #e27a45;
+      font-size: clamp(24px, 5vw, 38px);
+    }
+
+    .card p {
+      margin: 8px 0 16px;
+      font-size: clamp(15px, 3vw, 19px);
+      line-height: 1.5;
+    }
+
+    button {
+      min-height: 58px;
+      border: 0;
+      border-radius: 18px;
+      padding: 12px 24px;
+      background: #ff9a42;
+      color: #fff;
+      font: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #d76b2d;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:hover { background: #ffad58; }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 #d76b2d; }
+    button:focus-visible { outline: 4px solid #573bce; outline-offset: 3px; }
+
+    .jump-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px 18px;
+    }
+
+    #jump {
+      width: min(100%, 300px);
+      min-height: 66px;
+      border-radius: 22px;
+      background: #ff8c43;
+      font-size: 25px;
+    }
+
+    .move {
+      width: 76px;
+      min-height: 60px;
+      padding: 8px;
+      background: #69bce8;
+      box-shadow: 0 5px 0 #408dbb;
+      font-size: 28px;
+    }
+
+    .move:hover { background: #81cef3; }
+    .move:active { box-shadow: 0 2px 0 #408dbb; }
+
+    @media (max-width: 520px) {
+      body { padding: 10px; }
+      .game { border-width: 4px; border-radius: 20px; }
+      header { min-height: 64px; flex-wrap: wrap; justify-content: center; padding: 8px 12px; }
+      .score { gap: 5px; }
+      .pill { padding: 7px 9px; }
+      .jump-row { gap: 8px; padding: 8px 10px 13px; }
+      #jump { min-height: 60px; padding: 10px 12px; }
+      .move { width: 58px; min-height: 56px; font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="햄찌의 신나는 드라이브 게임">
+    <nav class="game-nav" aria-label="게임 탐색">
+      <a class="home-link" href="../../index.html">← 게임 고르기</a>
+    </nav>
+    <header>
+      <h1>🐹 햄찌의 드라이브</h1>
+      <div class="score" aria-live="polite">
+        <span class="pill" id="distance">0 m</span>
+        <span class="pill" id="stars">⭐ 0</span>
+        <span class="pill" id="carrots">🥕 0</span>
+        <span class="pill" id="rocks">🪨 0/5</span>
+        <span class="pill" id="level">🌱 1단계</span>
+      </div>
+    </header>
+    <section class="stage">
+      <canvas id="game" width="600" height="800" aria-label="햄스터가 길을 달리는 게임 화면"></canvas>
+      <div class="message" id="message">
+        <div class="card">
+          <h2 id="message-title">출발해 볼까?</h2>
+          <p id="message-text">좌우로 스와이프해 이동해요!<br>별과 당근을 모으고 돌은 점프해요.</p>
+          <button id="start" type="button">출발! 🚗</button>
+        </div>
+      </div>
+    </section>
+    <div class="jump-row">
+      <button class="move" id="left" type="button" aria-label="왼쪽으로 이동">⬅️</button>
+      <button id="jump" type="button" aria-label="점프">점프! ⬆️</button>
+      <button class="move" id="right" type="button" aria-label="오른쪽으로 이동">➡️</button>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const message = document.querySelector("#message");
+      const title = document.querySelector("#message-title");
+      const text = document.querySelector("#message-text");
+      const startButton = document.querySelector("#start");
+      const distanceLabel = document.querySelector("#distance");
+      const starsLabel = document.querySelector("#stars");
+      const carrotsLabel = document.querySelector("#carrots");
+      const rocksLabel = document.querySelector("#rocks");
+      const levelLabel = document.querySelector("#level");
+
+      let running = false;
+      let lastTime = 0;
+      let elapsed = 0;
+      let distance = 0;
+      let distanceTravelled = 0;
+      let stars = 0;
+      let carrots = 0;
+      let rockHits = 0;
+      let jumpTime = 0;
+      let bumpTime = 0;
+      let objects = [];
+      let effects = [];
+      let playerLane = 0;
+      let nextObjectAt = 2;
+      let roadOffset = 0;
+      let pointerStart = null;
+
+      function resetGame() {
+        running = true;
+        elapsed = 0;
+        distance = 0;
+        distanceTravelled = 0;
+        stars = 0;
+        carrots = 0;
+        rockHits = 0;
+        jumpTime = 0;
+        bumpTime = 0;
+        playerLane = 0;
+        roadOffset = 0;
+        nextObjectAt = 2;
+        objects = [];
+        effects = [];
+        pointerStart = null;
+        distanceLabel.textContent = "0 m";
+        starsLabel.textContent = "⭐ 0";
+        carrotsLabel.textContent = "🥕 0";
+        rocksLabel.textContent = "🪨 0/5";
+        levelLabel.textContent = "🌱 1단계";
+        message.hidden = true;
+        lastTime = performance.now();
+        requestAnimationFrame(frame);
+      }
+
+      function jump() {
+        if (running && jumpTime <= 0) jumpTime = 0.72;
+      }
+
+      function moveLane(direction) {
+        if (running) playerLane = Math.max(-1, Math.min(1, playerLane + direction));
+      }
+
+      function addObject() {
+        const tier = Math.min(Math.floor(distance / 50), 6);
+        const rockChance = Math.min(0.2 + tier * 0.075, 0.65);
+        const roll = Math.random();
+        const kind = roll < rockChance ? "rock" : roll < rockChance + 0.18 ? "carrot" : "star";
+        objects.push({
+          kind,
+          z: 0,
+          lane: Math.floor(Math.random() * 3) - 1,
+          checked: false,
+          collected: false
+        });
+      }
+
+      function roadPoint(lane, z) {
+        const depth = Math.max(0, Math.min(1, z));
+        const y = 245 + depth * 540;
+        const halfWidth = 140 + depth * 160;
+        return { x: 300 + lane * halfWidth * 0.58, y, size: 0.65 + depth * 0.65 };
+      }
+
+      function drawBackground() {
+        const sky = ctx.createLinearGradient(0, 0, 0, 270);
+        sky.addColorStop(0, "#75caff");
+        sky.addColorStop(1, "#d5f5ff");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 600, 800);
+
+        ctx.fillStyle = "#ffe782";
+        ctx.beginPath();
+        ctx.arc(510, 85, 38, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#91d77d";
+        ctx.fillRect(0, 260, 600, 540);
+        for (let i = 0; i < 13; i++) {
+          const x = (i * 67 + 28) % 600;
+          const y = 240 + ((i * 23) % 35);
+          drawTree(x, y, 0.5 + ((i * 7) % 5) * 0.08);
+        }
+
+        ctx.fillStyle = "#777f8b";
+        ctx.beginPath();
+        ctx.moveTo(160, 245);
+        ctx.lineTo(440, 245);
+        ctx.lineTo(600, 800);
+        ctx.lineTo(0, 800);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#fff6cf";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(165, 245);
+        ctx.lineTo(15, 800);
+        ctx.moveTo(435, 245);
+        ctx.lineTo(585, 800);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 4;
+        for (let i = 0; i < 9; i++) {
+          const z = ((i / 9 + roadOffset) % 1);
+          const p = roadPoint(0, z);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x, p.y + 20);
+          ctx.stroke();
+        }
+      }
+
+      function drawTree(x, y, scale) {
+        ctx.fillStyle = "#8b5a3c";
+        ctx.fillRect(x - 4 * scale, y, 8 * scale, 22 * scale);
+        ctx.fillStyle = "#4cb96c";
+        ctx.beginPath();
+        ctx.arc(x, y - 9 * scale, 17 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#73cf70";
+        ctx.beginPath();
+        ctx.arc(x - 8 * scale, y - 14 * scale, 9 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawHamster() {
+        const lift = jumpTime > 0 ? Math.sin((0.72 - jumpTime) / 0.72 * Math.PI) * 95 : 0;
+        const playerPosition = roadPoint(playerLane, 0.77);
+        const y = playerPosition.y - 7 - lift;
+        const wobble = running && jumpTime <= 0 ? Math.sin(elapsed * 12) * 3 : 0;
+        const x = playerPosition.x + (bumpTime > 0 ? Math.sin(elapsed * 50) * 7 : 0);
+        ctx.save();
+        ctx.translate(x, y + wobble);
+        ctx.fillStyle = "#75433155";
+        ctx.beginPath();
+        ctx.ellipse(0, 48 + lift * 0.2, 48, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f4b77c";
+        ctx.beginPath();
+        ctx.arc(-23, -32, 16, 0, Math.PI * 2);
+        ctx.arc(23, -32, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f08c91";
+        ctx.beginPath();
+        ctx.arc(-23, -32, 8, 0, Math.PI * 2);
+        ctx.arc(23, -32, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#d99455";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 43, 48, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff0d6";
+        ctx.beginPath();
+        ctx.ellipse(0, 20, 32, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d99455";
+        ctx.beginPath();
+        ctx.ellipse(-34, 17, 10, 15, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(34, 17, 10, 15, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f4b77c";
+        ctx.beginPath();
+        ctx.ellipse(-19, 42, 12, 7, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(19, 42, 12, 7, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawObject(item) {
+        if (item.collected) return;
+        const p = roadPoint(item.lane, item.z);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.scale(p.size, p.size);
+        if (item.kind === "star") {
+          ctx.fillStyle = "#ffcf36";
+          ctx.strokeStyle = "#fff6b8";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const radius = i % 2 === 0 ? 22 : 10;
+            const angle = -Math.PI / 2 + i * Math.PI / 5;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (item.kind === "carrot") {
+          ctx.fillStyle = "#f28a36";
+          ctx.strokeStyle = "#c75c2f";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-12, -10);
+          ctx.lineTo(12, -10);
+          ctx.lineTo(0, 19);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#4aaf56";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(-4, -23);
+          ctx.moveTo(0, -10);
+          ctx.lineTo(5, -24);
+          ctx.moveTo(0, -10);
+          ctx.lineTo(0, -25);
+          ctx.stroke();
+        } else {
+          ctx.save();
+          ctx.scale(1.12, 1.12);
+          const stone = ctx.createLinearGradient(-24, -25, 24, 24);
+          stone.addColorStop(0, "#a5a2b3");
+          stone.addColorStop(1, "#5b586c");
+          ctx.fillStyle = stone;
+          ctx.strokeStyle = "#403d52";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-29, 11);
+          ctx.lineTo(-32, -4);
+          ctx.lineTo(-20, -18);
+          ctx.lineTo(-9, -17);
+          ctx.lineTo(0, -29);
+          ctx.lineTo(13, -23);
+          ctx.lineTo(27, -15);
+          ctx.lineTo(31, 2);
+          ctx.lineTo(21, 18);
+          ctx.lineTo(-18, 20);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#eeeafa";
+          ctx.beginPath();
+          ctx.ellipse(-10, -3, 6, 7, 0, 0, Math.PI * 2);
+          ctx.ellipse(10, -3, 6, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#302e40";
+          ctx.beginPath();
+          ctx.arc(-9, -2, 3, 0, Math.PI * 2);
+          ctx.arc(9, -2, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#403d52";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-17, -12);
+          ctx.lineTo(-7, -8);
+          ctx.moveTo(17, -12);
+          ctx.lineTo(7, -8);
+          ctx.moveTo(-7, 10);
+          ctx.quadraticCurveTo(0, 17, 7, 10);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function createCollectEffect(label, color) {
+        const p = roadPoint(playerLane, 0.77);
+        for (let i = 0; i < 10; i++) {
+          const angle = (Math.PI * 2 * i) / 10;
+          const speed = 45 + Math.random() * 55;
+          effects.push({
+            kind: "sparkle",
+            color,
+            x: p.x,
+            y: p.y - 20,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.55,
+            maxLife: 0.55,
+            size: 3 + Math.random() * 4
+          });
+        }
+        effects.push({
+          kind: "label",
+          color,
+          text: label,
+          x: p.x,
+          y: p.y - 60,
+          life: 0.85,
+          maxLife: 0.85
+        });
+      }
+
+      function createImpactEffect() {
+        const p = roadPoint(playerLane, 0.77);
+        for (let i = 0; i < 10; i++) {
+          const angle = (Math.PI * 2 * i) / 10;
+          const speed = 35 + Math.random() * 45;
+          effects.push({
+            kind: "dust",
+            color: i % 2 === 0 ? "#b9b4b1" : "#e4d8c6",
+            x: p.x,
+            y: p.y - 5,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 20,
+            life: 0.8,
+            maxLife: 0.8,
+            size: 5 + Math.random() * 5
+          });
+        }
+        effects.push({
+          kind: "label",
+          color: "#72616a",
+          text: "앗!",
+          x: p.x,
+          y: p.y - 62,
+          life: 1,
+          maxLife: 1
+        });
+      }
+
+      function drawEffects(dt) {
+        for (const effect of effects) {
+          effect.life -= dt;
+          const progress = 1 - effect.life / effect.maxLife;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, effect.life / effect.maxLife);
+          if (effect.kind === "sparkle") {
+            effect.x += effect.vx * dt;
+            effect.y += effect.vy * dt;
+            ctx.fillStyle = effect.color;
+            ctx.beginPath();
+            ctx.arc(effect.x, effect.y, effect.size * (1 - progress * 0.45), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(effect.x - effect.size * 1.5, effect.y);
+            ctx.lineTo(effect.x + effect.size * 1.5, effect.y);
+            ctx.moveTo(effect.x, effect.y - effect.size * 1.5);
+            ctx.lineTo(effect.x, effect.y + effect.size * 1.5);
+            ctx.stroke();
+          } else if (effect.kind === "dust") {
+            effect.x += effect.vx * dt;
+            effect.y += effect.vy * dt;
+            effect.vy += 45 * dt;
+            const size = effect.size * (1 + progress * 0.5);
+            ctx.fillStyle = effect.color;
+            ctx.beginPath();
+            ctx.ellipse(effect.x, effect.y, size, size * 0.72, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "#fff";
+            ctx.strokeStyle = effect.color;
+            ctx.lineWidth = 4;
+            ctx.font = "bold 25px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.lineWidth = 5;
+            ctx.strokeText(effect.text, effect.x, effect.y - progress * 28);
+            ctx.fillText(effect.text, effect.x, effect.y - progress * 28);
+          }
+          ctx.restore();
+        }
+        effects = effects.filter(effect => effect.life > 0);
+      }
+
+      function frame(now) {
+        if (!running) return;
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        elapsed += dt;
+        const tier = Math.min(Math.floor(distance / 50), 6);
+        distanceTravelled += dt * (2.3 + tier * 0.4);
+        distance = Math.floor(distanceTravelled);
+        distanceLabel.textContent = distance + " m";
+        const objectSpeed = 0.32 + tier * 0.035;
+        const currentTier = Math.floor(distance / 50);
+        if (currentTier !== tier) {
+          levelLabel.textContent = "🚀 " + (currentTier + 1) + "단계";
+        }
+        roadOffset = (roadOffset + dt * objectSpeed) % 1;
+        jumpTime = Math.max(0, jumpTime - dt);
+        bumpTime = Math.max(0, bumpTime - dt);
+
+        if (elapsed >= nextObjectAt) {
+          addObject();
+          const baseInterval = Math.max(0.95, 2.35 - tier * 0.2);
+          nextObjectAt += baseInterval + Math.random() * 0.45;
+        }
+
+        drawBackground();
+        for (const item of objects) {
+          item.z += dt * objectSpeed;
+          if (!item.checked && item.z > 0.77) {
+            item.checked = true;
+            if (item.kind === "star" && item.lane === playerLane) {
+              item.collected = true;
+              stars++;
+              starsLabel.textContent = "⭐ " + stars;
+              createCollectEffect("별 +1!", "#df8a24");
+            } else if (item.kind === "carrot" && item.lane === playerLane) {
+              item.collected = true;
+              carrots++;
+              carrotsLabel.textContent = "🥕 " + carrots;
+              createCollectEffect("당근 +1!", "#e77d26");
+            } else if (item.kind === "rock" && item.lane === playerLane && jumpTime <= 0) {
+              item.collected = true;
+              bumpTime = 0.35;
+              rockHits++;
+              rocksLabel.textContent = "🪨 " + rockHits + "/5";
+              createImpactEffect();
+            }
+          }
+          drawObject(item);
+        }
+        objects = objects.filter(item => item.z < 1.08);
+        drawHamster();
+        drawEffects(dt);
+
+        if (rockHits >= 5) {
+          finishGame();
+          return;
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function finishGame() {
+        running = false;
+        title.textContent = "햄찌가 쉬어요! 🎉";
+        text.innerHTML = "돌을 5번 밟았어요!<br>" + distance + "m 달리고 별 " + stars + "개, 당근 " + carrots + "개를 모았어요.";
+        startButton.textContent = "한 번 더! 🔁";
+        message.hidden = false;
+      }
+
+      startButton.addEventListener("click", resetGame);
+      document.querySelector("#jump").addEventListener("click", jump);
+      document.querySelector("#left").addEventListener("click", () => moveLane(-1));
+      document.querySelector("#right").addEventListener("click", () => moveLane(1));
+      canvas.addEventListener("pointerdown", event => {
+        if (!running) return;
+        pointerStart = { x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+      });
+      canvas.addEventListener("pointerup", event => {
+        if (!pointerStart) return;
+        const dx = event.clientX - pointerStart.x;
+        const dy = event.clientY - pointerStart.y;
+        pointerStart = null;
+        const threshold = Math.max(35, canvas.clientWidth * 0.06);
+        if (Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          moveLane(dx < 0 ? -1 : 1);
+        } else if (Math.hypot(dx, dy) < 20) {
+          jump();
+        }
+      });
+      canvas.addEventListener("pointercancel", () => {
+        pointerStart = null;
+      });
+      window.addEventListener("keydown", event => {
+        if (event.code === "ArrowLeft" || event.code === "ArrowRight") {
+          event.preventDefault();
+          moveLane(event.code === "ArrowLeft" ? -1 : 1);
+        } else if (event.code === "Space" || event.code === "ArrowUp") {
+          event.preventDefault();
+          jump();
+        }
+      });
+
+      drawBackground();
+      drawHamster();
+    })();
+  </script>
+</body>
+</html>

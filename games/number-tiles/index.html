@@ -96,9 +96,10 @@
 
     .stats {
       display: flex;
-      margin-left: auto;
+      width: 100%;
+      margin-left: 0;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      justify-content: space-between;
       gap: 7px;
       font-size: 15px;
       font-weight: 800;
@@ -192,10 +193,15 @@
     .game-area[hidden], .setup[hidden], .result[hidden] { display: none; }
 
     .instruction {
-      margin: 2px 0 13px;
+      flex: 1 1 120px;
+      min-width: 120px;
+      margin: 0;
       color: #725749;
-      font-size: clamp(16px, 3.8vw, 20px);
+      font-size: clamp(12px, 2.4vw, 16px);
       font-weight: 800;
+      line-height: 1.2;
+      text-align: left;
+      white-space: normal;
     }
 
     .board {
@@ -512,11 +518,10 @@
       .game-nav { height: 50px; padding: 4px 2px 0; }
       header { align-items: center; flex-direction: row; justify-content: flex-end; margin-top: 0; padding: 4px 2px; }
       .game-nav h1 { font-size: 21px; }
-      .stats { justify-content: center; }
+      .stats { justify-content: space-between; }
       .pill { padding: 6px 8px; font-size: 13px; }
       .board { width: min(100%, 440px, calc(100dvh - 260px)); gap: 6px; padding: 7px; }
       .history { width: 100%; margin-top: 8px; padding: 8px; }
-      .instruction { margin: 0 0 8px; }
       .range-fields { gap: 8px; }
       .controls { flex-direction: column; }
       .controls button { width: 100%; }
@@ -625,8 +630,9 @@
     </nav>
     <header>
       <div class="stats" aria-live="polite">
-        <span class="pill" id="next-label">다음: -</span>
-        <span class="pill" id="progress-label">깬 타일: 0</span>
+        <span class="pill instruction" id="instruction" aria-live="polite" hidden>다음 숫자를 찾아 눌러요!</span>
+        <span class="pill" id="next-label" hidden>다음: -</span>
+        <span class="pill" id="progress-label" hidden>깬 타일: 0</span>
       </div>
     </header>
 
@@ -649,7 +655,6 @@
     </section>
 
     <section class="game-area" id="game-area" hidden>
-      <p class="instruction" id="instruction" aria-live="polite">다음 숫자를 찾아 눌러요!</p>
       <div class="board" id="board" role="group" aria-label="숫자 타일 4행 4열"></div>
       <section class="history" aria-labelledby="history-title">
         <div class="history-heading">
@@ -882,6 +887,9 @@
         formError.textContent = "";
         setup.hidden = true;
         gameArea.hidden = false;
+        instruction.hidden = false;
+        nextLabel.hidden = false;
+        progressLabel.hidden = false;
         result.hidden = true;
         gameControls.hidden = true;
         restartButton.hidden = true;

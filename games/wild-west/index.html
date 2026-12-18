@@ -559,11 +559,17 @@
         if (invulnerable > 0 && Math.floor(elapsed * 14) % 2 === 0) return;
 
         ctx.save();
-        ctx.translate(x, y);
-        ctx.fillStyle = "#75433155";
+        ctx.translate(x, GROUND - 2);
+        const shadowScale = 1 - Math.min(jumpHeight / 220, 0.6);
+        ctx.globalAlpha = 0.28 * shadowScale;
+        ctx.fillStyle = "#754331";
         ctx.beginPath();
-        ctx.ellipse(0, 8 - bounce * 0.25, 34, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 34 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(x, y);
 
         ctx.fillStyle = "#d96f43";
         ctx.beginPath();

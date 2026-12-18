@@ -18,10 +18,12 @@
     body {
       min-width: 320px;
       min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
       display: grid;
       place-items: center;
       padding: 18px;
+      overflow-x: hidden;
       background:
         radial-gradient(circle at 13% 14%, #fff5b9 0 42px, transparent 43px),
         linear-gradient(#a9e8ff 0 48%, #c4efa5 48% 100%);
@@ -483,10 +485,23 @@
     .secondary:active { box-shadow: 0 2px 0 #408dbb; }
 
     @media (max-width: 480px) {
-      body { padding: 10px; }
-      .game { border-width: 4px; border-radius: 22px; padding: 10px; }
-      header { align-items: flex-start; flex-direction: column; }
-      .stats { justify-content: flex-start; }
+      body { padding: 4px; }
+      .game {
+        width: min(calc(100vw - 8px), 620px);
+        max-height: calc(100dvh - 8px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        border-width: 4px;
+        border-radius: 22px;
+        padding: 8px;
+      }
+      header { align-items: center; flex-direction: column; padding: 6px 2px 8px; }
+      h1 { font-size: 21px; }
+      .stats { justify-content: center; }
+      .pill { padding: 6px 8px; font-size: 13px; }
+      .board { width: min(100%, 440px, calc(100dvh - 260px)); gap: 6px; padding: 7px; }
+      .history { width: 100%; margin-top: 8px; padding: 8px; }
+      .instruction { margin: 0 0 8px; }
       .range-fields { gap: 8px; }
       .controls { flex-direction: column; }
       .controls button { width: 100%; }

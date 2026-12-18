@@ -17,8 +17,10 @@
     body {
       min-width: 320px;
       min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
       padding: 32px 18px 48px;
+      overflow-x: hidden;
       background:
         radial-gradient(circle at 12% 18%, #fff5b9 0 42px, transparent 43px),
         linear-gradient(#a9e8ff 0 48%, #c4efa5 48% 100%);
@@ -133,6 +135,16 @@
     @media (prefers-reduced-motion: reduce) {
       a.game-card { transition: none; }
       a.game-card:hover { transform: none; }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 10px 8px 24px; }
+      header { margin-bottom: 16px; }
+      .games { gap: 12px; }
+      .game-card { min-height: 220px; padding: 16px; border-width: 4px; border-radius: 22px; }
+      .picture { width: 68px; height: 68px; font-size: 44px; }
+      h2 { margin-top: 12px; font-size: 22px; }
+      .description { margin-bottom: 12px; font-size: 15px; }
     }
   </style>
 </head>

@@ -16,10 +16,12 @@
     body {
       min-width: 320px;
       min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
       display: grid;
       place-items: center;
       padding: 18px;
+      overflow-x: hidden;
       background:
         radial-gradient(circle at 12% 12%, #fff8a9 0 46px, transparent 47px),
         linear-gradient(#72d8ff 0 58%, #a8e49a 58% 100%);
@@ -128,9 +130,18 @@
     button:hover { background: #ffad58; }
     button:active { transform: translateY(3px); box-shadow: 0 2px 0 #d76b2d; }
     @media (max-width: 520px) {
-      body { padding: 8px; }
-      .game { border-width: 4px; border-radius: 20px; }
-      header { min-height: 64px; flex-wrap: wrap; justify-content: center; padding: 8px 12px; }
+      body { padding: 4px; }
+      .game {
+        width: min(calc(100vw - 8px), 620px);
+        max-height: calc(100dvh - 8px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        border-width: 4px;
+        border-radius: 20px;
+      }
+      .game-nav { padding: 6px 8px 0; }
+      header { min-height: 56px; flex-wrap: wrap; justify-content: center; padding: 5px 8px; }
+      h1 { font-size: 20px; }
       .stats { gap: 5px; }
       .pill { padding: 7px 9px; }
       .game-nav { padding: 9px 12px 0; }

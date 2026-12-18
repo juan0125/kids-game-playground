@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6c56f">
+  <title>사막여우 꼬미의 질주</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Noto Sans KR", system-ui, sans-serif;
+      color: #493c36;
+      background: #f7d58d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 82% 13%, #fff2a8 0 42px, transparent 43px),
+        linear-gradient(#f8d990 0 55%, #e8ad61 55% 100%);
+    }
+
+    .game {
+      width: min(100%, 980px);
+      overflow: hidden;
+      border: 6px solid #fff;
+      border-radius: 28px;
+      background: #fff8df;
+      box-shadow: 0 12px 0 #c9874e, 0 20px 36px #85563855;
+    }
+
+    .game-nav {
+      position: relative;
+      height: 56px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 8px;
+      padding: 6px 18px 0;
+    }
+
+    .game-nav h1 {
+      margin: 0;
+      color: #764934;
+      white-space: nowrap;
+      font-size: clamp(18px, 3vw, 29px);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      justify-self: center;
+      white-space: nowrap;
+    }
+
+    .home-link {
+      display: inline-flex;
+      min-height: 36px;
+      flex-shrink: 0;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #537f63;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .home-link:focus-visible { outline: 3px solid #5542b8; outline-offset: 2px; }
+
+    .score {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: clamp(13px, 2.4vw, 17px);
+      font-weight: 800;
+    }
+
+    #best {
+      flex: 0 0 auto;
+      justify-self: end;
+      font-size: clamp(12px, 1.4vw, 15px);
+    }
+
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .stage {
+      position: relative;
+      background: #f8d990;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 9 / 5;
+      touch-action: none;
+    }
+
+    .message {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #fff6d8a8;
+      text-align: center;
+    }
+
+    .message[hidden] { display: none; }
+
+    .card {
+      width: min(100%, 450px);
+      padding: 20px;
+      border: 5px solid #fff;
+      border-radius: 25px;
+      background: #fffaf0;
+      box-shadow: 0 8px 0 #d9a85d;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      color: #b96535;
+      font-size: clamp(24px, 5vw, 38px);
+    }
+
+    .card p {
+      margin: 8px 0 16px;
+      font-size: clamp(15px, 2.7vw, 19px);
+      line-height: 1.5;
+    }
+
+    button {
+      min-height: 58px;
+      border: 0;
+      border-radius: 18px;
+      padding: 12px 24px;
+      background: #ff9845;
+      color: #fff;
+      font: inherit;
+      font-size: 21px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #d76b2d;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:hover { background: #ffad58; }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 #d76b2d; }
+    button:focus-visible { outline: 4px solid #573bce; outline-offset: 3px; }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 16px 18px;
+    }
+
+    .controls button { width: min(42%, 260px); }
+    #fire { background: #5da9d1; box-shadow: 0 5px 0 #397b9f; }
+    #fire:hover { background: #74bfdf; }
+
+    .help {
+      margin: 0;
+      padding: 0 16px 16px;
+      color: #725742;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 4px; }
+      .game {
+        width: min(calc(100vw - 8px), 980px);
+        border-width: 4px;
+        border-radius: 20px;
+      }
+      .game-nav { height: 48px; column-gap: 4px; padding: 4px 8px 0; }
+      .game-nav h1 { font-size: clamp(12px, 3.6vw, 15px); }
+      .home-link { min-height: 32px; padding: 5px 9px; font-size: 13px; }
+      #best { padding: 5px 6px; font-size: 11px; }
+      .score { min-height: 50px; gap: 5px; padding: 5px; }
+      .pill { padding: 6px 8px; }
+      .controls { gap: 8px; padding: 9px 10px 12px; }
+      .controls button { min-height: 54px; padding: 8px; font-size: 17px; }
+      .help { padding-bottom: 12px; font-size: 12px; }
+      .card { padding: 15px; }
+    }
+
+    @media (max-width: 360px) {
+      .game-nav { column-gap: 2px; }
+      .game-nav h1 { font-size: 10px; }
+      #best { padding: 4px 5px; font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="사막여우 꼬미의 질주 게임">
+    <nav class="game-nav" aria-label="게임 탐색">
+      <a class="home-link" href="../../index.html">← 게임 고르기</a>
+      <div class="title-group"><h1>🦊 사막여우 꼬미의 질주</h1></div>
+      <span class="pill" id="best">🏆 최고 0 m</span>
+    </nav>
+    <header class="score" aria-live="polite">
+      <span class="pill" id="distance">🏜️ 이번 0 m</span>
+      <span class="pill" id="speed">⚡ 1.0x</span>
+      <span class="pill" id="stars">⭐ 0</span>
+      <span class="pill" id="targets">🐦 0</span>
+      <span class="pill" id="lives" aria-label="목숨 3개">❤️ ❤️ ❤️</span>
+    </header>
+    <section class="stage">
+      <canvas id="game" width="900" height="500" aria-label="사막여우가 달리며 선인장을 뛰어넘고 물풍선을 쏘는 게임 화면"></canvas>
+      <div class="message" id="message">
+        <div class="card">
+          <h2 id="message-title">꼬미와 사막을 달려요! 🦊</h2>
+          <p id="message-text">선인장과 새를 피하고, 새는 물풍선으로 톡 맞혀요.<br>화면 탭: 물풍선 발사 · 위로 스와이프: 점프<br>별 10개마다 목숨 +1! (최대 5개)</p>
+          <button id="start" type="button">출발! 🐎</button>
+        </div>
+      </div>
+    </section>
+    <div class="controls">
+      <button id="jump" type="button" aria-label="점프">점프! ⬆️</button>
+      <button id="fire" type="button" aria-label="물풍선 발사">물풍선 발사 💦</button>
+    </div>
+    <p class="help">키보드: ↑ 또는 Space 점프 · Z 또는 X 물풍선 발사</p>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const message = document.querySelector("#message");
+      const title = document.querySelector("#message-title");
+      const text = document.querySelector("#message-text");
+      const startButton = document.querySelector("#start");
+      const distanceLabel = document.querySelector("#distance");
+      const bestLabel = document.querySelector("#best");
+      const speedLabel = document.querySelector("#speed");
+      const starsLabel = document.querySelector("#stars");
+      const targetsLabel = document.querySelector("#targets");
+      const livesLabel = document.querySelector("#lives");
+
+      const WIDTH = canvas.width;
+      const HEIGHT = canvas.height;
+      const GROUND = 390;
+      const PLAYER_X = 185;
+      const BEST_KEY = "wildWestBestDistance";
+      const BASE_SPEED = 220;
+      const MAX_SPEED = 330;
+      const ACCELERATION = 1.5;
+      const MAX_LIVES = 5;
+      const STARS_PER_LIFE = 10;
+      let running = false;
+      let lastTime = 0;
+      let distance = 0;
+      let elapsed = 0;
+      let speed = BASE_SPEED;
+      let jumpVelocity = 0;
+      let jumpHeight = 0;
+      let stars = 0;
+      let targets = 0;
+      let bestDistance = Number(localStorage.getItem(BEST_KEY) || 0);
+      let runStartBest = bestDistance;
+      let lives = 3;
+      let invulnerable = 0;
+      let nextSpawn = 800;
+      let objects = [];
+      let shots = [];
+      let particles = [];
+      let effects = [];
+
+      function resetGame() {
+        running = true;
+        lastTime = performance.now();
+        distance = 0;
+        runStartBest = bestDistance;
+        elapsed = 0;
+        speed = BASE_SPEED;
+        jumpVelocity = 0;
+        jumpHeight = 0;
+        stars = 0;
+        targets = 0;
+        lives = 3;
+        invulnerable = 0;
+        nextSpawn = 800;
+        objects = [];
+        shots = [];
+        particles = [];
+        effects = [];
+        updateHud();
+        message.hidden = true;
+        requestAnimationFrame(frame);
+      }
+
+      function updateHud() {
+        const distanceText = "🏜️ 이번 " + Math.floor(distance / 10) + " m";
+        const bestText = "🏆 최고 " + bestDistance + " m";
+        const speedText = "⚡ " + (speed / BASE_SPEED).toFixed(1) + "x";
+        const starsText = "⭐ " + stars;
+        const targetsText = "🐦 " + targets;
+        const livesText = lives <= 0 ? "💔"
+          : lives >= 4 ? "❤️ × " + lives
+            : Array(lives).fill("❤️").join(" ");
+        const livesDescription = "목숨 " + lives + "개";
+        if (distanceLabel.textContent !== distanceText) distanceLabel.textContent = distanceText;
+        if (bestLabel.textContent !== bestText) bestLabel.textContent = bestText;
+        if (speedLabel.textContent !== speedText) speedLabel.textContent = speedText;
+        if (starsLabel.textContent !== starsText) starsLabel.textContent = starsText;
+        if (targetsLabel.textContent !== targetsText) targetsLabel.textContent = targetsText;
+        if (livesLabel.textContent !== livesText) livesLabel.textContent = livesText;
+        if (livesLabel.getAttribute("aria-label") !== livesDescription) {
+          livesLabel.setAttribute("aria-label", livesDescription);
+        }
+      }
+
+      function jump() {
+        if (running && jumpHeight === 0) jumpVelocity = 650;
+      }
+
+      function fire() {
+        if (!running || shots.length >= 5) return;
+        shots.push({
+          x: distance + 40,
+          y: GROUND - 95 - jumpHeight * 0.55,
+          life: 1.5
+        });
+      }
+
+      function hitHazard(x, y) {
+        const takesDamage = invulnerable <= 0;
+        if (takesDamage) {
+          lives--;
+          invulnerable = 1.25;
+          updateHud();
+        }
+        addBurst(x, y, "#fff3c2", takesDamage ? "앗!" : "휙!");
+      }
+
+      function spawnObject() {
+        const roll = Math.random();
+        const type = roll < 0.34 ? "cactus" : roll < 0.82 ? "bird" : "star";
+        objects.push({
+          type,
+          x: nextSpawn,
+          y: type === "bird" ? GROUND - 115 - Math.random() * 15 : type === "star" ? GROUND - 92 : GROUND - 76,
+          phase: Math.random() * Math.PI * 2,
+          hit: false
+        });
+        nextSpawn += 340 + Math.random() * 230;
+      }
+
+      function getTimeOfDay() {
+        const cycle = (elapsed % 32) / 32;
+        let nightMix = 0;
+        if (cycle >= 0.25 && cycle < 0.5) {
+          const progress = (cycle - 0.25) / 0.25;
+          nightMix = progress * progress * (3 - 2 * progress);
+        } else if (cycle >= 0.5 && cycle < 0.75) {
+          nightMix = 1;
+        } else if (cycle >= 0.75) {
+          const progress = (cycle - 0.75) / 0.25;
+          nightMix = 1 - progress * progress * (3 - 2 * progress);
+        }
+        return { cycle, nightMix };
+      }
+
+      function mixColor(day, night, amount) {
+        const channel = (color, index) => parseInt(color.slice(index, index + 2), 16);
+        const red = Math.round(channel(day, 1) + (channel(night, 1) - channel(day, 1)) * amount);
+        const green = Math.round(channel(day, 3) + (channel(night, 3) - channel(day, 3)) * amount);
+        const blue = Math.round(channel(day, 5) + (channel(night, 5) - channel(day, 5)) * amount);
+        return "rgb(" + red + ", " + green + ", " + blue + ")";
+      }
+
+      function drawBackground() {
+        const { cycle, nightMix } = getTimeOfDay();
+        const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+        sky.addColorStop(0, mixColor("#83d6f5", "#25285f", nightMix));
+        sky.addColorStop(0.65, mixColor("#f7d58d", "#55527f", nightMix));
+        sky.addColorStop(1, mixColor("#eab66c", "#705a78", nightMix));
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        ctx.save();
+        ctx.globalAlpha = 1 - nightMix;
+        ctx.fillStyle = "#fff0a7";
+        ctx.beginPath();
+        ctx.arc(90 + cycle * 720, 78 + Math.abs(cycle - 0.5) * 70, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        drawMesa(110 - (distance * 0.12) % 320, 265, 1, nightMix);
+        drawMesa(480 - (distance * 0.12) % 320, 235, 0.82, nightMix);
+        drawMesa(850 - (distance * 0.12) % 320, 270, 1.08, nightMix);
+
+        ctx.fillStyle = mixColor("#db9a50", "#584f70", nightMix);
+        ctx.fillRect(0, GROUND, WIDTH, HEIGHT - GROUND);
+        ctx.fillStyle = mixColor("#f3c477", "#75677a", nightMix);
+        ctx.fillRect(0, GROUND, WIDTH, 15);
+
+        for (let i = 0; i < 15; i++) {
+          const x = (i * 97 - (distance * 0.7) % 97 + WIDTH) % WIDTH;
+          const y = GROUND + 42 + (i * 37) % 64;
+          ctx.fillStyle = i % 2 ? "#c98643" : "#efb568";
+          ctx.beginPath();
+          ctx.ellipse(x, y, 3 + i % 4, 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < 8; i++) {
+          const x = (i * 155 - (distance * 0.42) % 155 + WIDTH) % WIDTH;
+          drawDesertScrub(x, GROUND + 7, 0.5 + (i % 3) * 0.08, nightMix);
+        }
+
+        if (nightMix > 0.25) {
+          const stars = [[72, 82], [164, 54], [271, 104], [384, 66], [505, 95], [618, 52], [836, 108], [770, 170]];
+          ctx.save();
+          ctx.globalAlpha = nightMix;
+          ctx.fillStyle = "#fff8d6";
+          stars.forEach(([x, y], index) => {
+            ctx.beginPath();
+            ctx.arc(x, y + Math.sin(elapsed * 2 + index) * 3, index % 3 === 0 ? 3 : 2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        if (nightMix > 0.1) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, nightMix * 1.4);
+          ctx.fillStyle = "#f4f0cf";
+          ctx.beginPath();
+          ctx.arc(730, 86, 29, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = mixColor("#83d6f5", "#25285f", nightMix);
+          ctx.beginPath();
+          ctx.arc(742, 74, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawMesa(x, y, scale, nightMix) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = mixColor("#d68d59", "#6e5e7d", nightMix);
+        ctx.beginPath();
+        ctx.moveTo(-145, 75);
+        ctx.lineTo(-128, 5);
+        ctx.lineTo(-96, -26);
+        ctx.lineTo(-70, -26);
+        ctx.lineTo(-45, -69);
+        ctx.lineTo(45, -69);
+        ctx.lineTo(71, -26);
+        ctx.lineTo(105, -26);
+        ctx.lineTo(137, 13);
+        ctx.lineTo(155, 75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = mixColor("#efb975", "#9485a0", nightMix);
+        ctx.fillRect(-45, -69, 90, 12);
+        ctx.restore();
+      }
+
+      function drawDesertScrub(x, y, scale, nightMix) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = mixColor("#927346", "#5a5264", nightMix);
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-24, 0);
+        ctx.lineTo(0, -17);
+        ctx.lineTo(24, -2);
+        ctx.moveTo(-4, -10);
+        ctx.lineTo(-16, -24);
+        ctx.moveTo(8, -9);
+        ctx.lineTo(20, -23);
+        ctx.stroke();
+        ctx.fillStyle = mixColor("#6c9a52", "#435969", nightMix);
+        for (const leaf of [[-19, -20], [-8, -15], [2, -20], [15, -16], [25, -5]]) {
+          ctx.beginPath();
+          ctx.ellipse(leaf[0], leaf[1], 8, 4, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawObstacleCactus(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = "#276f4a";
+        ctx.lineWidth = 20;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -65);
+        ctx.moveTo(0, -34);
+        ctx.lineTo(-19, -34);
+        ctx.lineTo(-19, -51);
+        ctx.moveTo(0, -24);
+        ctx.lineTo(21, -24);
+        ctx.lineTo(21, -44);
+        ctx.stroke();
+        ctx.strokeStyle = "#a6ce63";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-4, -58);
+        ctx.lineTo(-4, -42);
+        ctx.moveTo(16, -39);
+        ctx.lineTo(16, -30);
+        ctx.stroke();
+        ctx.fillStyle = "#f4b64d";
+        ctx.beginPath();
+        ctx.moveTo(0, -94);
+        ctx.lineTo(-10, -77);
+        ctx.lineTo(10, -77);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#704c32";
+        ctx.font = "bold 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", 0, -81);
+        ctx.restore();
+      }
+
+      function drawFox() {
+        const bounce = jumpHeight > 0 ? -jumpHeight : Math.abs(Math.sin(elapsed * 12)) * 4;
+        const x = PLAYER_X;
+        const y = GROUND - 10 + bounce;
+        if (invulnerable > 0 && Math.floor(elapsed * 14) % 2 === 0) return;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = "#75433155";
+        ctx.beginPath();
+        ctx.ellipse(0, 8 - bounce * 0.25, 34, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#d96f43";
+        ctx.beginPath();
+        ctx.moveTo(-15, -35);
+        ctx.quadraticCurveTo(-66, -78, -74, -42);
+        ctx.quadraticCurveTo(-61, -12, -30, -28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#fff0cf";
+        ctx.beginPath();
+        ctx.moveTo(-61, -48);
+        ctx.quadraticCurveTo(-53, -67, -39, -58);
+        ctx.quadraticCurveTo(-48, -42, -39, -30);
+        ctx.quadraticCurveTo(-57, -30, -61, -48);
+        ctx.fill();
+
+        const run = Math.sin(elapsed * 12);
+        ctx.strokeStyle = "#86412f";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-8, -27);
+        ctx.lineTo(-12 + run * 7, -9);
+        ctx.moveTo(11, -27);
+        ctx.lineTo(15 - run * 7, -9);
+        ctx.stroke();
+        ctx.strokeStyle = "#4d6870";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-17 + run * 7, -8);
+        ctx.lineTo(-7 + run * 7, -8);
+        ctx.moveTo(10 - run * 7, -8);
+        ctx.lineTo(21 - run * 7, -8);
+        ctx.stroke();
+
+        ctx.fillStyle = "#d96f43";
+        ctx.beginPath();
+        ctx.ellipse(-1, -43, 26, 31, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff0cf";
+        ctx.beginPath();
+        ctx.ellipse(5, -37, 15, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#2c9caa";
+        ctx.beginPath();
+        ctx.roundRect(-23, -58, 15, 28, 5);
+        ctx.fill();
+        ctx.fillStyle = "#ffe078";
+        ctx.beginPath();
+        ctx.arc(-15, -48, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#d96f43";
+        ctx.beginPath();
+        ctx.moveTo(-17, -93);
+        ctx.lineTo(-19, -124);
+        ctx.lineTo(2, -103);
+        ctx.closePath();
+        ctx.moveTo(8, -101);
+        ctx.lineTo(28, -125);
+        ctx.lineTo(29, -92);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f5a2a0";
+        ctx.beginPath();
+        ctx.moveTo(-12, -99);
+        ctx.lineTo(-14, -115);
+        ctx.lineTo(-2, -103);
+        ctx.closePath();
+        ctx.moveTo(14, -99);
+        ctx.lineTo(24, -115);
+        ctx.lineTo(23, -98);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#d96f43";
+        ctx.beginPath();
+        ctx.arc(6, -83, 27, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff0cf";
+        ctx.beginPath();
+        ctx.ellipse(17, -73, 16, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#744735";
+        ctx.beginPath();
+        ctx.arc(14, -87, 3, 0, Math.PI * 2);
+        ctx.arc(31, -76, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#744735";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(20, -69, 6, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+        ctx.fillStyle = "#f5a2a0";
+        ctx.beginPath();
+        ctx.arc(8, -73, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#e45b62";
+        ctx.beginPath();
+        ctx.moveTo(-16, -58);
+        ctx.lineTo(13, -56);
+        ctx.lineTo(10, -47);
+        ctx.lineTo(-13, -49);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-13, -51);
+        ctx.lineTo(-30, -45 + run * 3);
+        ctx.lineTo(-18, -42 + run * 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#ffcf63";
+        ctx.beginPath();
+        ctx.arc(-2, -52, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawObject(item) {
+        const x = PLAYER_X + item.x - distance;
+        if (item.hit || x < -80 || x > WIDTH + 80) return;
+        if (item.type === "cactus") {
+          drawObstacleCactus(x, GROUND, 0.95);
+        } else if (item.type === "bird") {
+          drawBird(x, item.y + Math.sin(elapsed * 5 + item.phase) * 7);
+        } else {
+          drawStar(x, item.y, 18);
+        }
+      }
+
+      function drawBird(x, y) {
+        const flap = Math.sin(elapsed * 14) * 0.45;
+        ctx.save();
+        ctx.translate(x, y);
+
+        ctx.fillStyle = "#425c70";
+        ctx.beginPath();
+        ctx.ellipse(-3, 3, 22, 14, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f4d36c";
+        ctx.beginPath();
+        ctx.ellipse(2, 8, 12, 8, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(-5, 0);
+        ctx.rotate(flap);
+        ctx.fillStyle = "#6e9bb0";
+        ctx.beginPath();
+        ctx.ellipse(-2, -10, 15, 7, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#c5e1dc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-12, -10);
+        ctx.lineTo(-1, -12);
+        ctx.moveTo(-8, -6);
+        ctx.lineTo(1, -8);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#425c70";
+        ctx.beginPath();
+        ctx.arc(13, -8, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f4d36c";
+        ctx.beginPath();
+        ctx.moveTo(23, -8);
+        ctx.lineTo(37, -4);
+        ctx.lineTo(23, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(17, -11, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#28333b";
+        ctx.beginPath();
+        ctx.arc(19, -11, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#425c70";
+        ctx.beginPath();
+        ctx.moveTo(-20, 2);
+        ctx.lineTo(-34, -6);
+        ctx.lineTo(-29, 7);
+        ctx.lineTo(-35, 13);
+        ctx.lineTo(-16, 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStar(x, y, radius) {
+        ctx.fillStyle = "#ffcf36";
+        ctx.strokeStyle = "#fff6b8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const size = i % 2 === 0 ? radius : radius * 0.45;
+          const angle = -Math.PI / 2 + i * Math.PI / 5;
+          const px = x + Math.cos(angle) * size;
+          const py = y + Math.sin(angle) * size;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function addBurst(x, y, color, label) {
+        for (let i = 0; i < 12; i++) {
+          const angle = Math.PI * 2 * i / 12;
+          const speed = 55 + Math.random() * 95;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.45,
+            color
+          });
+        }
+        if (label) {
+          effects.push({
+            x,
+            y,
+            color,
+            label,
+            life: 0.65,
+            maxLife: 0.65
+          });
+        }
+      }
+
+      function drawParticles(dt) {
+        for (const particle of particles) {
+          particle.life -= dt;
+          particle.x += particle.vx * dt;
+          particle.y += particle.vy * dt;
+          particle.vy += 100 * dt;
+          ctx.globalAlpha = Math.max(0, particle.life / 0.45);
+          ctx.fillStyle = particle.color;
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (const effect of effects) {
+          effect.life -= dt;
+          const progress = 1 - effect.life / effect.maxLife;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, effect.life / effect.maxLife);
+          ctx.strokeStyle = effect.color;
+          ctx.lineWidth = Math.max(1, 5 * (1 - progress));
+          ctx.beginPath();
+          ctx.arc(effect.x, effect.y, 14 + progress * 42, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.font = "bold 22px system-ui, sans-serif";
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "#704c32";
+          const labelY = effect.y - 28 - progress * 28;
+          ctx.strokeText(effect.label, effect.x, labelY);
+          ctx.fillStyle = "#fff8df";
+          ctx.fillText(effect.label, effect.x, labelY);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        particles = particles.filter(particle => particle.life > 0);
+        effects = effects.filter(effect => effect.life > 0);
+      }
+
+      function frame(now) {
+        if (!running) return;
+        const dt = Math.min((now - lastTime) / 1000, 0.04);
+        lastTime = now;
+        elapsed += dt;
+        speed = Math.min(BASE_SPEED + elapsed * ACCELERATION, MAX_SPEED);
+        distance += speed * dt;
+        jumpHeight = Math.max(0, jumpHeight + jumpVelocity * dt);
+        if (jumpHeight > 0) {
+          jumpVelocity -= 1500 * dt;
+          if (jumpHeight <= 0) {
+            jumpHeight = 0;
+            jumpVelocity = 0;
+          }
+        }
+        invulnerable = Math.max(0, invulnerable - dt);
+
+        if (distance + WIDTH - PLAYER_X > nextSpawn) spawnObject();
+        for (const shot of shots) {
+          shot.x += 620 * dt;
+          shot.life -= dt;
+        }
+
+        drawBackground();
+        for (const item of objects) {
+          const screenX = PLAYER_X + item.x - distance;
+          if (!item.hit && item.type === "cactus" && Math.abs(screenX - PLAYER_X) < 33 && jumpHeight < 48) {
+            item.hit = true;
+            hitHazard(PLAYER_X, GROUND - 35);
+          }
+
+          if (!item.hit && item.type === "star" && Math.abs(screenX - PLAYER_X) < 38) {
+            item.hit = true;
+            stars++;
+            const gainedLife = stars % STARS_PER_LIFE === 0 && lives < MAX_LIVES;
+            if (gainedLife) lives++;
+            addBurst(screenX, item.y, "#ffcf36", gainedLife ? "❤️ +1!" : "⭐ +1!");
+            updateHud();
+          }
+
+          if (!item.hit && item.type === "bird") {
+            const targetY = item.y + Math.sin(elapsed * 5 + item.phase) * 7;
+            for (const shot of shots) {
+              if (Math.abs((PLAYER_X + shot.x - distance) - screenX) < 36 && Math.abs(shot.y - targetY) < 45) {
+                item.hit = true;
+                shot.life = 0;
+                targets++;
+                addBurst(screenX, targetY, "#b4e6f4", "💦 팡!");
+                updateHud();
+                break;
+              }
+            }
+            const playerTop = GROUND - 10 - jumpHeight - 124;
+            const playerBottom = GROUND - 10 - jumpHeight;
+            if (!item.hit && Math.abs(screenX - PLAYER_X) < 36
+              && playerTop < targetY + 15 && playerBottom > targetY - 15) {
+              item.hit = true;
+              hitHazard(PLAYER_X, targetY);
+            }
+          }
+          drawObject(item);
+        }
+        objects = objects.filter(item => !item.hit || item.x > distance - PLAYER_X - 80);
+
+        for (const shot of shots) {
+          const x = PLAYER_X + shot.x - distance;
+          ctx.fillStyle = "#68c9e8";
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x, shot.y, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        shots = shots.filter(shot => shot.life > 0 && PLAYER_X + shot.x - distance < WIDTH);
+
+        drawFox();
+        drawParticles(dt);
+
+        if (Math.floor(elapsed * 3) % 2 === 0) {
+          ctx.fillStyle = "#fff8df";
+          ctx.font = "bold 18px system-ui, sans-serif";
+          ctx.fillText("🏁", WIDTH - 54, 46);
+        }
+        bestDistance = Math.max(bestDistance, Math.floor(distance / 10));
+        updateHud();
+        if (lives <= 0) {
+          finishGame();
+          return;
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function finishGame() {
+        running = false;
+        const finalDistance = Math.floor(distance / 10);
+        bestDistance = Math.max(bestDistance, finalDistance);
+        if (bestDistance > runStartBest) {
+          localStorage.setItem(BEST_KEY, String(bestDistance));
+          title.textContent = "새 최고 기록! 🏆";
+        } else {
+          title.textContent = "이번 기록도 멋져요! ✨";
+        }
+        updateHud();
+        text.textContent = "이번 " + finalDistance + "m · 최고 " + bestDistance + "m · 별 " + stars + "개 · 새 " + targets + "마리! 다시 도전해요.";
+        startButton.textContent = "한 번 더! 🔁";
+        message.hidden = false;
+      }
+
+      startButton.addEventListener("click", resetGame);
+      document.querySelector("#jump").addEventListener("click", jump);
+      document.querySelector("#fire").addEventListener("click", fire);
+      let pointerStart = null;
+      canvas.addEventListener("pointerdown", event => {
+        if (!running || !event.isPrimary) return;
+        pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+      });
+      canvas.addEventListener("pointermove", event => {
+        if (!pointerStart || pointerStart.id !== event.pointerId) return;
+        const dx = event.clientX - pointerStart.x;
+        const dy = event.clientY - pointerStart.y;
+        const swipeThreshold = Math.max(28, canvas.clientHeight * 0.06);
+        if (dy < -swipeThreshold && -dy > Math.abs(dx) * 1.15) {
+          pointerStart = null;
+          jump();
+        }
+      });
+      canvas.addEventListener("pointerup", event => {
+        if (!pointerStart || pointerStart.id !== event.pointerId) return;
+        const dx = event.clientX - pointerStart.x;
+        const dy = event.clientY - pointerStart.y;
+        pointerStart = null;
+        const swipeThreshold = Math.max(28, canvas.clientHeight * 0.06);
+        if (dy < -swipeThreshold && -dy > Math.abs(dx) * 1.15) {
+          jump();
+        } else if (Math.hypot(dx, dy) < 20) {
+          fire();
+        }
+      });
+      canvas.addEventListener("pointercancel", () => {
+        pointerStart = null;
+      });
+      window.addEventListener("keydown", event => {
+        if (event.code === "ArrowUp" || event.code === "Space") {
+          event.preventDefault();
+          jump();
+        } else if (event.code === "KeyZ" || event.code === "KeyX") {
+          event.preventDefault();
+          fire();
+        }
+      });
+
+      updateHud();
+      drawBackground();
+      drawFox();
+    })();
+  </script>
+</body>
+</html>

@@ -232,16 +232,19 @@
       #best { padding: 4px 5px; font-size: 10px; }
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 900px), (max-height: 700px) {
       body {
         height: var(--app-height, 100dvh);
         min-height: 0;
+        padding: clamp(4px, 1vw, 8px);
         overflow: hidden;
       }
       .game {
         height: calc(var(--app-height, 100dvh) - 16px);
         display: flex;
         flex-direction: column;
+        overflow-x: hidden;
+        overflow-y: auto;
       }
       .game-nav,
       .score,

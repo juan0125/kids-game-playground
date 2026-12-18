@@ -498,15 +498,6 @@
       margin-top: 17px;
     }
 
-    .secondary {
-      background: #69bce8;
-      box-shadow: 0 5px 0 #408dbb;
-      font-size: 16px;
-    }
-
-    .secondary:hover { background: #81cef3; }
-    .secondary:active { box-shadow: 0 2px 0 #408dbb; }
-
     @media (max-width: 480px) {
       body { padding: 4px; }
       .game {
@@ -555,15 +546,36 @@
       .history { width: min(100%, 420px); }
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 900px), (max-height: 700px) {
       body {
         height: var(--app-height, 100dvh);
         min-height: 0;
+        padding: clamp(4px, 1vw, 8px);
         overflow: hidden;
       }
       .game {
-        height: calc(var(--app-height, 100dvh) - 8px);
+        height: calc(var(--app-height, 100dvh) - 16px);
         max-height: none;
+        overflow-y: auto;
+      }
+      .board {
+        width: min(100%, 420px, max(160px, calc(var(--app-height, 100dvh) - 410px)));
+      }
+      .history {
+        margin-top: 8px;
+        padding: 8px 10px;
+      }
+      .history-heading { margin-bottom: 6px; }
+      .controls { margin-top: 8px; }
+    }
+
+    @media (max-width: 480px) and (max-height: 700px) {
+      .controls { flex-direction: row; }
+      .controls button {
+        width: auto;
+        flex: 1;
+        padding: 8px;
+        font-size: 16px;
       }
     }
 
@@ -643,8 +655,7 @@
         </div>
       </section>
       <p class="result" id="result" aria-live="polite" hidden></p>
-      <div class="controls">
-        <button class="secondary" id="change-range" type="button">범위 바꾸기</button>
+      <div class="controls" id="game-controls" hidden>
         <button id="restart" type="button" hidden>다시 하기 🔁</button>
       </div>
     </section>
@@ -665,7 +676,7 @@
       const progressLabel = document.querySelector("#progress-label");
       const instruction = document.querySelector("#instruction");
       const result = document.querySelector("#result");
-      const changeRangeButton = document.querySelector("#change-range");
+      const gameControls = document.querySelector("#game-controls");
       const restartButton = document.querySelector("#restart");
       const maxSafeInteger = Number.MAX_SAFE_INTEGER;
 
@@ -775,6 +786,7 @@
         instruction.textContent = "모든 타일을 다 깼어요!";
         result.textContent = "정말 멋져요! " + brokenCount + "개의 타일을 깼어요 🎊";
         result.hidden = false;
+        gameControls.hidden = false;
         restartButton.hidden = false;
         board.querySelectorAll("button").forEach(tile => { tile.disabled = true; });
       }
@@ -862,6 +874,7 @@
         setup.hidden = true;
         gameArea.hidden = false;
         result.hidden = true;
+        gameControls.hidden = true;
         restartButton.hidden = true;
         instruction.textContent = "다음 숫자를 찾아 눌러요!";
         updateStatus();
@@ -880,13 +893,6 @@
         } catch (error) {
           formError.textContent = error.message;
         }
-      });
-
-      changeRangeButton.addEventListener("click", () => {
-        gameArea.hidden = true;
-        setup.hidden = false;
-        formError.textContent = "";
-        startInput.focus();
       });
 
       restartButton.addEventListener("click", () => startGame(firstNumber, lastNumber));

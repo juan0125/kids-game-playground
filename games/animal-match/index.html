@@ -50,6 +50,11 @@
       align-items: center;
       padding: 6px 18px 0;
     }
+    .game-nav .game-tools {
+      z-index: 3;
+      flex: 0 0 auto;
+      margin: 0 0 0 auto;
+    }
     .game-nav h1 {
       position: absolute;
       left: 50%;
@@ -261,10 +266,11 @@
       margin: 10px 0 12px;
     }
     #reveal-all {
-      min-height: 46px;
+      min-height: 40px;
+      padding: 6px 10px;
       background: #69bce8;
       box-shadow: 0 4px 0 #408dbb;
-      font-size: 16px;
+      font-size: 14px;
     }
     #reveal-all:disabled { opacity: 0.55; cursor: default; }
     .animal-lists {
@@ -335,7 +341,7 @@
     }
     .game.two-player .game-tools {
       display: flex;
-      margin: 10px auto 8px;
+      margin: 0 0 0 auto;
     }
     .player-info {
       display: flex;
@@ -390,7 +396,10 @@
       .game-nav { height: 50px; padding: 4px 8px 0; }
       .home-link { min-height: 34px; font-size: 13px; }
       header { min-height: 50px; flex-wrap: nowrap; justify-content: flex-end; gap: 5px; margin-top: 0; padding: 4px 8px; }
-      .game-nav h1 { font-size: 21px; }
+      .game-nav h1 {
+        left: calc(50% + 32px);
+        font-size: clamp(17px, 4vw, 21px);
+      }
       .stats { gap: 4px; font-size: 13px; }
       .pill { padding: 6px 8px; }
       .content { padding: 0 8px 8px; }
@@ -418,7 +427,7 @@
         width: min(100%, 460px, calc(100dvh - 220px));
       }
       .game.two-player .game-tools {
-        margin: 6px auto 5px;
+        margin: 0 0 0 auto;
       }
       #reveal-all { min-height: 40px; padding: 7px 14px; font-size: 14px; }
       .animal-lists {
@@ -466,7 +475,7 @@
     @media (min-width: 521px) and (max-width: 900px) {
       body { padding: 8px; }
       .game {
-        width: min(674px, calc(100vw - 16px), calc((100dvh - 16px) * 0.78));
+        width: min(742px, calc(100vw - 16px), calc((100dvh - 16px) * 0.78));
         max-height: calc(100dvh - 16px);
         overflow-y: auto;
       }
@@ -490,7 +499,6 @@
     }
 
     .mode-panel:not([hidden]) ~ .board,
-    .mode-panel:not([hidden]) ~ .game-tools,
     .mode-panel:not([hidden]) ~ .animal-lists,
     .mode-panel:not([hidden]) ~ .result {
       display: none;
@@ -504,28 +512,45 @@
         overflow: hidden;
       }
       .game {
-        width: min(674px, calc(100vw - 16px), max(520px, calc(var(--app-height, 100dvh) - 271px)));
+        width: min(742px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 244px)));
         height: calc(var(--app-height, 100dvh) - 16px);
         max-height: none;
         overflow-y: auto;
       }
       .game.two-player {
-        width: min(760px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 250px)));
+        width: min(784px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 240px)));
       }
       .board {
-        width: min(100%, 668px, calc(var(--app-height, 100dvh) - 319px));
+        width: min(100%, 721px, calc(var(--app-height, 100dvh) - 255px));
       }
       .game.two-player .board {
-        width: min(100%, 712px, calc(var(--app-height, 100dvh) - 298px));
+        width: min(100%, 721px, calc(var(--app-height, 100dvh) - 240px));
       }
     }
 
     @media (min-width: 901px) and (max-height: 1100px) {
       .game {
-        width: min(716px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 308px)));
+        width: min(784px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 244px)));
       }
       .game.two-player {
-        width: min(760px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 250px)));
+        width: min(784px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 240px)));
+      }
+    }
+
+    @media (min-width: 521px) and (min-height: 821px) and (max-height: 1100px) {
+      .game.two-player {
+        height: auto;
+        max-height: calc(var(--app-height, 100dvh) - 16px);
+      }
+    }
+
+    @media (max-width: 900px), (max-height: 900px) {
+      .reveal-label { display: none; }
+      #reveal-all {
+        width: 40px;
+        min-height: 40px;
+        padding: 0;
+        font-size: 20px;
       }
     }
 
@@ -575,6 +600,9 @@
     <nav class="game-nav" aria-label="게임 탐색">
       <a class="home-link" href="../../index.html">← 게임 고르기</a>
       <h1>🃏 그림 짝 맞추기</h1>
+      <div class="game-tools" id="game-tools" hidden>
+        <button id="reveal-all" type="button" aria-label="전체 뒤집어 보기" title="전체 뒤집어 보기">👀 <span class="reveal-label">전체 뒤집어 보기</span></button>
+      </div>
     </nav>
     <div class="player-panel top-player" id="top-player">
       <div class="player-info"><span>🐱</span><strong id="top-score">0</strong></div>
@@ -611,9 +639,6 @@
         </div>
       </div>
       <div class="board" id="board" aria-label="그림 카드 16개"></div>
-      <div class="game-tools" id="game-tools" hidden>
-        <button id="reveal-all" type="button">👀 전체 뒤집어 보기</button>
-      </div>
       <div class="player-panel bottom-player" id="bottom-player">
         <div class="player-info"><span>🐶</span><strong id="bottom-score">0</strong></div>
         <div class="player-matched" id="bottom-matched"></div>

@@ -39,6 +39,7 @@
       width: min(100%, 620px);
       border: 6px solid #fff;
       border-radius: 30px;
+      scrollbar-gutter: stable;
       background: #fffaf0;
       box-shadow: 0 12px 0 #83c8d6, 0 20px 36px #4c9db577;
     }
@@ -522,6 +523,9 @@
       }
       .board {
         width: min(100%, 721px, calc(var(--app-height, 100dvh) - 255px));
+      }
+      .game:not(.two-player) .content {
+        padding-bottom: 14px;
       }
       .game.two-player .board {
         width: min(100%, 721px, calc(var(--app-height, 100dvh) - 240px));

@@ -466,7 +466,7 @@
     @media (min-width: 521px) and (max-width: 900px) {
       body { padding: 8px; }
       .game {
-        width: min(520px, calc(100vw - 16px), calc((100dvh - 16px) * 0.78));
+        width: min(674px, calc(100vw - 16px), calc((100dvh - 16px) * 0.78));
         max-height: calc(100dvh - 16px);
         overflow-y: auto;
       }
@@ -504,15 +504,28 @@
         overflow: hidden;
       }
       .game {
+        width: min(674px, calc(100vw - 16px), max(520px, calc(var(--app-height, 100dvh) - 271px)));
         height: calc(var(--app-height, 100dvh) - 16px);
         max-height: none;
         overflow-y: auto;
       }
+      .game.two-player {
+        width: min(760px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 250px)));
+      }
       .board {
-        width: min(100%, 500px, calc(var(--app-height, 100dvh) - 359px));
+        width: min(100%, 668px, calc(var(--app-height, 100dvh) - 319px));
       }
       .game.two-player .board {
-        width: min(100%, 460px, calc(var(--app-height, 100dvh) - 298px));
+        width: min(100%, 712px, calc(var(--app-height, 100dvh) - 298px));
+      }
+    }
+
+    @media (min-width: 901px) and (max-height: 1100px) {
+      .game {
+        width: min(716px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 308px)));
+      }
+      .game.two-player {
+        width: min(760px, calc(100vw - 16px), max(620px, calc(var(--app-height, 100dvh) - 250px)));
       }
     }
 
